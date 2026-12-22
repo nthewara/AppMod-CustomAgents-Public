@@ -1,0 +1,55 @@
+# Copy to .github/workflows/assessment-pages.yml. Publishes the latest application assessment
+# report of each application under compiled-assessment/ to GitHub Pages (HTML only).
+# Set the Pages visibility to private (access-controlled) in the repository settings,
+# change the branch below, and pick a theme in .github/assessment-report-config.json.
+name: Assessment portfolio (private Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "compiled-assessment/**"
+      - ".github/skills/application-assessment-report/**"
+      - ".github/assessment-report-config.json"
+      - ".github/workflows/assessment-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: assessment-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Cone mode also checks out the files directly under .github/, including the config.
+          sparse-checkout: |
+            compiled-assessment
+            .github/skills/application-assessment-report
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build portfolio site (HTML only)
+        run: python .github/skills/application-assessment-report/scripts/build_portfolio_site.py --workspace . --out _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

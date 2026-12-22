@@ -1,0 +1,11 @@
+{
+  "theme": {
+    "extends": "neutral",
+    "id": "contoso",
+    "masthead": { "title": "Contoso", "subtitle": "Application modernisation assessment" },
+    "footerNote": "Prepared for Contoso. Internal use only.",
+    "light": { "brand": "#5c2d91" },
+    "dark": { "brand": "#b392e0" }
+  },
+  "policyPack": null
+}

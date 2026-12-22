@@ -1,0 +1,22 @@
+{
+  "id": "neutral",
+  "label": "Neutral (no organisation branding)",
+  "lang": "en",
+  "masthead": {
+    "title": "Application modernisation",
+    "subtitle": "Assessment portfolio"
+  },
+  "footerNote": "",
+  "styleComment": "Neutral theme: charcoal masthead, grey page hero, heavy headings, boxed cards with a 6px base,\n   blue (#0b62a4) as the single brand accent.",
+  "fontFamily": "\"Segoe UI\", \"Helvetica Neue\", Arial, Helvetica, sans-serif",
+  "light": {
+    "brand": "#0b62a4", "brand-hover": "#084d82", "brand-focus": "#0f6cbd", "on-brand": "#ffffff",
+    "charcoal": "#2d2f32", "on-charcoal": "#ffffff", "charcoal-text": "#d6d7d9",
+    "accent": "#2d2f32", "accent-2": "#6b6f75", "on-accent": "#ffffff", "accent-soft": "#dcebf7"
+  },
+  "dark": {
+    "brand": "#5aa9e6", "brand-hover": "#7dbcec", "brand-focus": "#7dbcec", "on-brand": "#121212",
+    "charcoal": "#1a1b1d", "charcoal-text": "#bfc1c4",
+    "accent": "#d0d3d8", "accent-2": "#9aa0a6", "on-accent": "#121212", "accent-soft": "#16293a"
+  }
+}

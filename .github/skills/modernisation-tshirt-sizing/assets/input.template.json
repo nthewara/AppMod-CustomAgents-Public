@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.1",
+  "application": "REPLACE with assessed application",
+  "option": "REPLACE with one target option and version",
+  "scope": "REPLACE with retained behaviours and delivery boundaries; save completed input under Assessments\\sizing",
+  "exclusions": [],
+  "aiWorkflow": "REPLACE with model, tools, context and validation workflow",
+  "gates": {
+    "scopeConfirmed": false,
+    "targetConfirmed": false,
+    "rubricAccepted": false,
+    "sourceAligned": false,
+    "catalogueComplete": false,
+    "workAreasComplete": false,
+    "overlapReviewed": false,
+    "executionValidated": false
+  },
+  "evidence": [],
+  "components": [
+    {
+      "id": "REPLACE with stable component ID",
+      "disposition": "Retain"
+    }
+  ],
+  "databaseReview": {
+    "change": "unknown",
+    "rationale": "Template only: establish database scope and review all six registries per component.",
+    "registries": []
+  },
+  "workAreas": [],
+  "openQuestions": [
+    "Template only: supply assessment evidence and reviewed change areas before use."
+  ],
+  "criticalPathNotes": []
+}

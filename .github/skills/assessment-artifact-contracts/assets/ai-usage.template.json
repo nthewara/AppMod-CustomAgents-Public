@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.2",
+  "packageType": "ai-usage-ledger",
+  "applicationId": "<app-slug>",
+  "runId": "<YYYYMMDD-HHMMSS>-<kind>-<hex>",
+  "capturedAt": "<RFC 3339 timestamp of capture>",
+  "source": "copilot-session-store",
+  "unit": "ai-credits",
+  "sessions": [
+    {
+      "sessionId": "<session id>",
+      "role": "<reconcile | architect | review | fix | executive-summary | ...>",
+      "relatedRunIds": ["<run id produced or consumed by this session>"],
+      "status": "recorded",
+      "reason": null,
+      "models": [
+        {
+          "model": "<model id>",
+          "calls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": null,
+          "reasoningTokens": null,
+          "aiCredits": 0
+        }
+      ],
+      "totals": {"calls": 0, "inputTokens": 0, "outputTokens": 0, "cacheReadTokens": null, "reasoningTokens": null, "aiCredits": 0}
+    },
+    {
+      "sessionId": "<session id whose usage is unavailable>",
+      "role": "<role>",
+      "relatedRunIds": [],
+      "status": "not-recorded",
+      "reason": "<why usage could not be captured; never estimate it>",
+      "models": [],
+      "totals": null
+    }
+  ],
+  "totals": {"calls": 0, "inputTokens": 0, "outputTokens": 0, "cacheReadTokens": null, "reasoningTokens": null, "aiCredits": 0},
+  "limitations": ["<scope of capture, snapshot timing, sessions not recorded>"]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "public-sector",
+  "label": "Public sector (no jurisdiction or agency branding)",
+  "lang": "en",
+  "masthead": {
+    "title": "Public sector",
+    "subtitle": "Application modernisation assessment"
+  },
+  "footerNote": "This is not an official government publication.",
+  "styleComment": "Public-sector theme: charcoal masthead, grey page hero, heavy headings, boxed cards with a 6px base,\n   teal (#0f6b63) as the single brand accent.",
+  "fontFamily": "\"Segoe UI\", \"Helvetica Neue\", Arial, Helvetica, sans-serif",
+  "light": {
+    "brand": "#0f6b63", "brand-hover": "#0a4f49", "brand-focus": "#128076", "on-brand": "#ffffff",
+    "charcoal": "#2d2f32", "on-charcoal": "#ffffff", "charcoal-text": "#d6d7d9",
+    "accent": "#2d2f32", "accent-2": "#6b6f75", "on-accent": "#ffffff", "accent-soft": "#d9efec"
+  },
+  "dark": {
+    "brand": "#4fb8ab", "brand-hover": "#74cabf", "brand-focus": "#74cabf", "on-brand": "#121212",
+    "charcoal": "#1a1b1d", "charcoal-text": "#bfc1c4",
+    "accent": "#d0d3d8", "accent-2": "#9aa0a6", "on-accent": "#121212", "accent-soft": "#14302d"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "assessments-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Internal temporary builder for one self-contained assessment HTML file.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/export-single.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "browser:install": "playwright install chromium"
+  },
+  "dependencies": {
+    "cheerio": "^1.1.2",
+    "csv-parse": "^6.1.0",
+    "markdown-it": "^14.1.0",
+    "mermaid": "^11.12.0",
+    "playwright": "^1.56.1"
+  }
+}

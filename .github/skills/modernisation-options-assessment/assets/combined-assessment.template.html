@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>{{APPLICATION}} / Modernisation evidence and options</title>
+  <style>
+    :root { color-scheme: light; --ink:#17323c; --muted:#50646c; --paper:#f3f4f1; --white:#fff; --line:#ccd6d7; --accent:#00695f; --blue:#23588a; --amber:#79510b; --soft:#e9f3ef; }
+    * { box-sizing:border-box; }
+    html { scroll-padding-top:1.2rem; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 "Segoe UI",sans-serif; }
+    a { color:var(--blue); text-underline-offset:.2em; }
+    a:hover { color:var(--accent); }
+    :focus-visible { outline:3px solid var(--amber); outline-offset:4px; }
+    .skip { position:absolute; top:-6rem; left:1rem; background:white; padding:1rem; z-index:3; }
+    .skip:focus { top:1rem; }
+    header { background:var(--ink); color:white; border-top:8px solid #55b3a0; padding:3rem max(1.2rem,calc((100vw - 1380px)/2)); }
+    .eyebrow { font-size:.76rem; text-transform:uppercase; letter-spacing:.18em; }
+    h1 { font:400 clamp(2.4rem,5vw,4.7rem)/1.05 Georgia,serif; margin:1rem 0; max-width:20ch; }
+    header p { max-width:88ch; }
+    header .meta { color:#c7dedf; font-size:.85rem; }
+    header a { color:#b8e8dc; }
+    .dashboard { max-width:1380px; margin:auto; padding:1.5rem 1.2rem 0; }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
+    .metric { background:var(--white); border:1px solid var(--line); border-top:4px solid var(--accent); padding:1.1rem; }
+    .metric strong { display:block; font:400 2.5rem/1.2 Georgia,serif; }
+    .metric span { display:block; font-size:.9rem; }
+    .metric small { color:var(--muted); }
+    .insight { margin:1rem 0; padding:1.2rem 1.5rem; background:var(--soft); border-left:5px solid var(--accent); }
+    .layout { max-width:1380px; margin:1rem auto; padding:0 1.2rem; display:grid; grid-template-columns:220px minmax(0,1fr); gap:2rem; }
+    nav { position:sticky; top:1rem; align-self:start; font-size:.88rem; }
+    nav ol { list-style:none; margin:0; padding:0; }
+    nav li { border-bottom:1px solid var(--line); padding:.65rem 0; }
+    nav a { text-decoration:none; }
+    main { min-width:0; }
+    section { margin:0 0 2.5rem; scroll-margin-top:1rem; }
+    h2 { font:400 1.9rem/1.25 Georgia,serif; border-bottom:2px solid var(--line); padding-bottom:.7rem; margin:1.4rem 0 1rem; }
+    h3 { font-size:1.1rem; margin:1.6rem 0 .6rem; }
+    p { margin:.7rem 0 1rem; }
+    .notice { padding:1rem 1.2rem; border-left:4px solid var(--amber); background:#fff5df; }
+    .tag { display:inline-block; padding:.15rem .5rem; border:1px solid var(--line); border-radius:3px; font-size:.75rem; font-weight:600; color:var(--muted); background:white; }
+    .tag.choice { color:var(--accent); background:var(--soft); }
+    .tag.review { color:var(--amber); background:#fff5df; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+    .panel { padding:1rem 1.2rem; border:1px solid var(--line); background:white; }
+    .panel h3 { margin-top:0; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); background:white; margin:1rem 0; }
+    table { width:100%; border-collapse:collapse; font-size:.87rem; line-height:1.5; }
+    caption { text-align:left; padding:.8rem; font-weight:600; color:var(--muted); }
+    th,td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:.7rem .8rem; }
+    th { background:#edf1f1; }
+    tbody th { min-width:7rem; }
+    .catalogue tbody th { white-space:nowrap; }
+    details { background:white; border:1px solid var(--line); margin:.8rem 0; }
+    summary { padding:1rem; cursor:pointer; font-weight:600; }
+    details[open] > summary { border-bottom:1px solid var(--line); background:#edf4f1; }
+    .detail-body { padding:.4rem 1.1rem 1rem; }
+    .detail-body .table-wrap { border:0; }
+    code { font-family:Consolas,monospace; font-size:.87em; overflow-wrap:anywhere; }
+    li,p,td { overflow-wrap:anywhere; }
+    .flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; padding:0; list-style:none; }
+    .flow li { padding:1rem; background:white; border:1px solid var(--line); border-top:3px solid var(--accent); }
+    .flow b { display:block; }
+    .source-note { font-size:.85rem; color:var(--muted); }
+    footer { max-width:1380px; margin:2rem auto; padding:1.5rem 1.2rem; border-top:1px solid var(--line); font-size:.85rem; color:var(--muted); }
+    @media(max-width:950px) { .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .layout { grid-template-columns:1fr; } nav { position:static; } nav ol { display:flex; flex-wrap:wrap; gap:.3rem 1rem; } }
+    @media(max-width:600px) { .metrics,.grid,.flow { grid-template-columns:1fr; } header { padding:2rem 1.2rem; } .layout { gap:.5rem; } }
+    @media print { body { background:white; font-size:10pt; } header { background:white; color:var(--ink); padding:1rem 0; } header .meta,header a { color:var(--muted); } h1 { font-size:30pt; max-width:none; } nav,.skip { display:none; } .layout { display:block; } .dashboard,.layout { padding:0; } details { border:0; } details > .detail-body { display:block !important; } summary { list-style:none; } .table-wrap { overflow:visible; } table { font-size:8pt; } h2,h3,summary { break-after:avoid; } tr,.metric,.panel { break-inside:avoid; } a { color:inherit; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#assessment">Skip to assessment</a>
+  <header>
+    <div class="eyebrow">Combined assessment / decision brief + technical evidence</div>
+    <h1>{{APPLICATION}}</h1>
+    <p>{{DECISION_SUMMARY}}</p>
+    <p class="meta">Presentation {{PRESENTATION_RUN_ID}} | Architectural assessment {{ASSESSMENT_RUN_ID}} | Reconciled evidence {{EVIDENCE_RUN_ID}} | Application {{APPLICATION_ID}}</p>
+    <p class="meta">{{PRESENTATION_BOUNDARY}}</p>
+    <p class="meta"><a href="{{ASSESSMENT_MARKDOWN_PATH}}">Full architectural report</a> / <a href="{{PROVENANCE_PATH}}">Scope and provenance</a></p>
+  </header>
+  <div class="dashboard">
+    <div class="metrics" aria-label="Assessment scope with provenance, not assurance scores">
+      <div class="metric"><strong>{{BEHAVIOUR_COUNT}}</strong><span>Behaviour / parity records</span><small>{{BEHAVIOUR_COUNT_BASIS}}</small></div>
+      <div class="metric"><strong>{{DEPENDENCY_COUNT}}</strong><span>Dependency planning records</span><small>{{DEPENDENCY_COUNT_BASIS}}</small></div>
+      <div class="metric"><strong>{{OPTION_COUNT}}</strong><span>Compared target alternatives</span><small>{{OPTION_COUNT_BASIS}}</small></div>
+      <div class="metric"><strong>{{REVIEW_COUNT}}</strong><span>Outstanding review records</span><small>{{REVIEW_COUNT_BASIS}}</small></div>
+    </div>
+    <div class="insight">
+      <span class="tag choice">{{RECOMMENDATION_LABEL}}</span>
+      <p>{{RECOMMENDATION_SUMMARY}}</p>
+      <span class="tag review">{{ASSESSMENT_STATUS}}</span>
+      <span class="tag">{{VALIDATION_STATUS}}</span>
+      <span class="tag">{{COMPLEXITY_STATUS}}</span>
+    </div>
+  </div>
+  <div class="layout">
+    <nav aria-label="Report sections">
+      <ol>
+        <li><a href="#current-state">01 / Current state</a></li>
+        <li><a href="#drivers">02 / Drivers</a></li>
+        <li><a href="#findings">03 / Findings &amp; evidence</a></li>
+        <li><a href="#catalogues">Custom inventory catalogues</a></li>
+        <li><a href="#options">04 / Options &amp; complexity</a></li>
+        <li><a href="#recommendation">05 / Recommendation</a></li>
+        <li><a href="#risks">06 / Reviews &amp; dependencies</a></li>
+        <li><a href="#scope">07 / Modernisation scope</a></li>
+        <li><a href="#success">08 / Success criteria</a></li>
+        <li><a href="#evidence">Sources &amp; assurance</a></li>
+      </ol>
+      <p class="source-note">Expand catalogues for detail and use browser Find for stable IDs. No scripts, remote assets or CDN diagram rendering.</p>
+    </nav>
+    <main id="assessment">
+      <section id="current-state">
+        <h2>1. Current State</h2>
+        <p>{{CURRENT_STATE_SUMMARY}}</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Component overview and option dispositions</caption>
+            <thead><tr><th scope="col">Component / ID</th><th scope="col">Current evidence</th><th scope="col">Target disposition</th><th scope="col">Boundaries / unknowns</th></tr></thead>
+            <tbody>{{COMPONENT_ROWS_HTML}}</tbody>
+          </table>
+        </div>
+        <ol class="flow" aria-label="Conceptual boundary comparison, not verified deployment">{{BOUNDARY_ITEMS_HTML}}</ol>
+        <p class="source-note">{{TOPOLOGY_QUALIFICATION}}</p>
+        {{CURRENT_STATE_DETAILS_HTML}}
+        <p class="notice">{{SOURCE_AND_TARGET_LIMITATIONS}}</p>
+      </section>
+      <section id="drivers">
+        <h2>2. Modernization Drivers</h2>
+        <div class="grid">{{DRIVER_CARDS_HTML}}</div>
+        <p>{{DRIVER_LIMITATIONS}}</p>
+      </section>
+      <section id="findings">
+        <h2>3. Technical Findings</h2>
+        <p>{{EVIDENCE_LAYER_EXPLANATION}}</p>
+        <details open>
+          <summary>High-value custom findings and architectural consequences</summary>
+          <div class="detail-body">
+            <div class="table-wrap">
+              <table>
+                <caption>Stable findings, source evidence and review connections</caption>
+                <thead><tr><th scope="col">Finding / IDs</th><th scope="col">Observed / reported behaviour</th><th scope="col">Architectural implication</th><th scope="col">Source / review / confidence</th></tr></thead>
+                <tbody>{{CUSTOM_FINDING_ROWS_HTML}}</tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>Scanner claims versus reconciled judgement</summary>
+          <div class="detail-body">
+            <div class="table-wrap">
+              <table>
+                <caption>Reported measures are not an additive readiness or complexity score</caption>
+                <thead><tr><th scope="col">Input / run / claim</th><th scope="col">Measure / scope</th><th scope="col">Judgement / limits / evidence</th></tr></thead>
+                <tbody>{{SCANNER_CLAIM_ROWS_HTML}}</tbody>
+              </table>
+            </div>
+            <p>{{SCANNER_COMPARABILITY_LIMITATIONS}}</p>
+          </div>
+        </details>
+        <h3 id="catalogues">Custom inventory catalogues</h3>
+        <p>{{INVENTORY_PROVENANCE}}</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Inventory counts and their declared basis</caption>
+            <thead><tr><th scope="col">Inventory / component</th><th scope="col">Count</th><th scope="col">Source / counting basis</th><th scope="col">Meaning / exclusions</th></tr></thead>
+            <tbody>{{INVENTORY_COUNT_ROWS_HTML}}</tbody>
+          </table>
+        </div>
+        <details id="features">
+          <summary>Features / user scenarios</summary>
+          <div class="detail-body">
+            <p>{{FEATURES_PROVENANCE}}</p>
+            <div class="table-wrap"><table class="catalogue"><caption>Feature catalogue</caption><thead><tr><th scope="col">Stable ID</th><th scope="col">Scenario</th><th scope="col">Preserve / establish / source</th></tr></thead><tbody>{{FEATURE_ROWS_HTML}}</tbody></table></div>
+          </div>
+        </details>
+        <details id="rules">
+          <summary>Business rules / behavioural constraints</summary>
+          <div class="detail-body">
+            <p>{{RULES_PROVENANCE}}</p>
+            <div class="table-wrap"><table class="catalogue"><caption>Business-rule catalogue</caption><thead><tr><th scope="col">Stable ID</th><th scope="col">Observed / reported rule</th><th scope="col">Qualification / source</th></tr></thead><tbody>{{RULE_ROWS_HTML}}</tbody></table></div>
+          </div>
+        </details>
+        <details id="data">
+          <summary>Entities and data objects / persistence and contract scope</summary>
+          <div class="detail-body">
+            <p>{{DATA_PROVENANCE}}</p>
+            <div class="table-wrap"><table class="catalogue"><caption>Entity catalogue, not a complete schema unless evidenced</caption><thead><tr><th scope="col">Stable ID</th><th scope="col">Entity / persistence</th><th scope="col">Compatibility / gaps / source</th></tr></thead><tbody>{{ENTITY_ROWS_HTML}}</tbody></table></div>
+            <div class="table-wrap"><table class="catalogue"><caption>Data-object catalogue and contract completeness</caption><thead><tr><th scope="col">Stable ID</th><th scope="col">Contract / direction</th><th scope="col">Shape / gaps / source</th></tr></thead><tbody>{{DATA_OBJECT_ROWS_HTML}}</tbody></table></div>
+            <p class="notice">{{DATA_COMPATIBILITY_LIMITATIONS}}</p>
+          </div>
+        </details>
+        <details id="integrations">
+          <summary>Integration boundaries / ownership and trust</summary>
+          <div class="detail-body">
+            <p>{{INTEGRATIONS_PROVENANCE}}</p>
+            <div class="table-wrap"><table class="catalogue"><caption>Candidate boundaries and verified activation, where evidenced</caption><thead><tr><th scope="col">Stable ID</th><th scope="col">Boundary / exchange</th><th scope="col">Preserve / decide / source</th></tr></thead><tbody>{{INTEGRATION_ROWS_HTML}}</tbody></table></div>
+          </div>
+        </details>
+        <details id="dependencies">
+          <summary>Dependency planning / not automatically an SBOM or upgrade plan</summary>
+          <div class="detail-body">
+            <p>{{DEPENDENCIES_PROVENANCE}}</p>
+            <div class="table-wrap"><table class="catalogue"><caption>Dependency records with scope and version qualifications</caption><thead><tr><th scope="col">Stable ID</th><th scope="col">Dependency / version basis</th><th scope="col">Disposition / gaps / source</th></tr></thead><tbody>{{DEPENDENCY_ROWS_HTML}}</tbody></table></div>
+          </div>
+        </details>
+      </section>
+      <section id="options">
+        <h2>4. Modernization Options</h2>
+        <div class="grid">{{OPTION_CARDS_HTML}}</div>
+        <p>Microsoft's six dispositions are Rehost, Replatform, Refactor, Rebuild, Retire and Retain. Re-architect is this programme's explicit extension, not an official Microsoft seventh R. Replacement is not an eighth category.</p>
+        {{DISPOSITION_APPLICABILITY_HTML}}
+        <h3>Complexity / estimate status</h3>
+        <p>{{COMPLEXITY_RUBRIC_AND_BASIS}}</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Change areas, calibrated bounds and exclusions</caption>
+            <thead><tr><th scope="col">Area / options / components</th><th scope="col">Drivers / dependencies</th><th scope="col">Bounds / status / confidence</th><th scope="col">Assumptions / evidence / exclusions</th></tr></thead>
+            <tbody>{{COMPLEXITY_ROWS_HTML}}</tbody>
+          </table>
+        </div>
+        <p class="notice">{{COMPLEXITY_TOTALS_AND_LIMITATIONS}}</p>
+        <h3>Operational and cost implications</h3>
+        {{OPERATIONAL_COST_HTML}}
+      </section>
+      <section id="recommendation">
+        <h2>5. Recommended Strategy</h2>
+        <p>{{RECOMMENDATION_RATIONALE}}</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Comparison against confirmed priorities, without invented weights</caption>
+            <thead><tr><th scope="col">Priority</th><th scope="col">Option comparison / IDs</th><th scope="col">Evidence / confidence / limitation</th></tr></thead>
+            <tbody>{{PRIORITY_ROWS_HTML}}</tbody>
+          </table>
+        </div>
+        <p>{{TARGET_DECISION_BOUNDARIES}}</p>
+      </section>
+      <section id="risks">
+        <h2>6. Risks and Dependencies</h2>
+        <p>{{REVIEW_PROVENANCE}}</p>
+        <details open>
+          <summary>Outstanding reviews / bounded judgements and withheld conclusions</summary>
+          <div class="detail-body">
+            <div class="table-wrap">
+              <table>
+                <caption>Outstanding technical reviews, not delivery tasks</caption>
+                <thead><tr><th scope="col">Qualified review ID / status / materiality</th><th scope="col">Competing claims / current judgement</th><th scope="col">Suggested resolution / evidence needed</th><th scope="col">Withheld conclusions / confidence</th></tr></thead>
+                <tbody>{{REVIEW_ROWS_HTML}}</tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+        <p>{{REVIEW_HISTORY_AND_DECISIONS}}</p>
+        <h3>Changes since prior assessment</h3>
+        <p>{{COMPARABILITY_AND_CHANGES}}</p>
+        <p>{{POLICY_BOUNDARY}}</p>
+      </section>
+      <section id="scope">
+        <h2>7. Modernization Scope</h2>
+        <p>{{SCOPE_SUMMARY}}</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Capability-to-assessment crosswalk, not an implementation backlog</caption>
+            <thead><tr><th scope="col">Capability / boundary</th><th scope="col">Inventory IDs / sources</th><th scope="col">Change areas / options</th><th scope="col">Acceptance concern / limits</th></tr></thead>
+            <tbody>{{SCOPE_ROWS_HTML}}</tbody>
+          </table>
+        </div>
+        <p>{{RETAINED_AND_EXTERNAL_BOUNDARIES}}</p>
+        {{PARITY_STATUS_AND_LINKS_HTML}}
+      </section>
+      <section id="success">
+        <h2>8. Success Criteria</h2>
+        <p class="notice">{{SUCCESS_CRITERIA_STATUS}}</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Measurable proposed outcomes and actual confirmation state</caption>
+            <thead><tr><th scope="col">Criterion / components / options</th><th scope="col">Baseline / target</th><th scope="col">Verification / evidence</th><th scope="col">Confirmation / limitations</th></tr></thead>
+            <tbody>{{SUCCESS_CRITERION_ROWS_HTML}}</tbody>
+          </table>
+        </div>
+        <p>{{SUCCESS_CRITERIA_LIMITATIONS}}</p>
+      </section>
+      <section id="evidence">
+        <h2>Evidence and validation</h2>
+        <details open>
+          <summary>Provenance / authoritative records and historical boundaries</summary>
+          <div class="detail-body">
+            {{PROVENANCE_HTML}}
+            <p class="source-note">{{CONTRACT_AND_PORTABILITY_BOUNDARY}}</p>
+          </div>
+        </details>
+        <details>
+          <summary>Documentation references / retrieval and applicability status</summary>
+          <div class="detail-body">
+            <p>{{REFERENCE_RETRIEVAL_STATUS}}</p>
+            {{REFERENCE_LIST_HTML}}
+          </div>
+        </details>
+        <h3>Checks and actual saved state</h3>
+        <p>{{CHECKS_PERFORMED}}</p>
+        <p class="notice">{{CHECKS_NOT_PERFORMED}}</p>
+        <p>{{ASSESSMENT_NON_GOALS}}</p>
+      </section>
+    </main>
+  </div>
+  <footer>{{APPLICATION}} / Combined assessment presentation {{PRESENTATION_RUN_ID}}. Unknown coverage is not assurance, preference is not proven suitability, and recommendations are not passing tests.</footer>
+</body>
+</html>

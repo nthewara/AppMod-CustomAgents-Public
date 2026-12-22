@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "dependencies.schema.json",
+  "title": "Dependencies / library mapping registry (planning, not parity)",
+  "type": "object",
+  "required": ["dependencies"],
+  "properties": {
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "category", "modern_replacement", "source"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^DEP-[0-9]{3}$" },
+          "name": { "type": "string", "description": "Legacy package / library / framework name" },
+          "version": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": ["orm", "ioc", "logging", "ui-client", "bundling", "testing", "mail", "reporting", "directory", "serialization", "framework", "other"]
+          },
+          "purpose": { "type": "string" },
+          "modern_replacement": { "type": "string", "description": "Modern equivalent, or 'drop' when subsumed by the new stack" },
+          "target_package": { "type": "string", "description": "Concrete NuGet/npm package (if any)" },
+          "track": { "type": "string", "enum": ["code", "azure", "shared"] },
+          "related_integration": { "type": "string", "pattern": "^INT-[0-9]{3}$" },
+          "source": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "open_questions": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "domain-entities.schema.json",
+  "title": "Domain entities registry",
+  "type": "object",
+  "required": ["entities"],
+  "properties": {
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "purpose", "fields", "source"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^ENT-[0-9]{3}$" },
+          "name": { "type": "string" },
+          "purpose": { "type": "string" },
+          "primary_key": { "type": "string" },
+          "table": { "type": "string" },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string" },
+                "meaning": { "type": "string" },
+                "enum_ref": { "type": "string" },
+                "nullable": { "type": "boolean" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "target"],
+              "properties": {
+                "kind": { "type": "string", "enum": ["one-to-one", "one-to-many", "many-to-one", "many-to-many"] },
+                "target": { "type": "string", "pattern": "^ENT-[0-9]{3}$" },
+                "via": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "source": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "open_questions": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

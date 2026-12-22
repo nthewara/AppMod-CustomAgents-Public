@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "coverage-ledger.schema.json",
+  "title": "Inventory coverage ledger",
+  "description": "Maps enumerable legacy sources (controllers, tables, tools, packages) to registry IDs, an explicit out-of-scope decision, or not-yet-assessed so inventory completeness can be measured.",
+  "type": "object",
+  "required": ["generated", "method", "entries"],
+  "properties": {
+    "generated": { "type": "string", "description": "ISO date the ledger was last regenerated" },
+    "app": { "type": "string" },
+    "method": { "type": "string", "minLength": 1, "description": "How the source population was enumerated (command or glob)" },
+    "populations": {
+      "type": "array",
+      "description": "Enumerated populations and their totals, including sources not listed individually",
+      "items": {
+        "type": "object",
+        "required": ["kind", "enumeration", "total"],
+        "properties": {
+          "kind": { "type": "string" },
+          "enumeration": { "type": "string" },
+          "total": { "type": "integer", "minimum": 0 },
+          "notes": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "kind", "status"],
+        "properties": {
+          "source": { "type": "string", "minLength": 1, "description": "Workspace-relative legacy path" },
+          "kind": { "type": "string", "minLength": 1, "description": "e.g. controller, table, tool, service" },
+          "status": { "enum": ["mapped", "out-of-scope", "not-yet-assessed"] },
+          "ids": { "type": "array", "items": { "type": "string", "pattern": "^(FEAT|ENT|DO|BR|INT|DEP)-[0-9]{3}$" }, "uniqueItems": true },
+          "reason": { "type": "string" }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          { "if": { "properties": { "status": { "const": "out-of-scope" } } }, "then": { "required": ["reason"] } }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

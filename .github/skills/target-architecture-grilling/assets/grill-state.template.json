@@ -1,0 +1,306 @@
+{
+  "schemaVersion": "1.0",
+  "packageType": "target-grill-state",
+  "id": "grill-example-app-20261027T090000Z",
+  "applicationId": "example-app",
+  "status": "in-progress",
+  "createdAt": "2026-10-27T09:00:00Z",
+  "updatedAt": "2026-10-27T09:40:00Z",
+  "tree": {
+    "treeId": "azure-target-design-tree",
+    "path": ".github/skills/azure-target-design-tree/assets/design-tree.json"
+  },
+  "inputs": {
+    "evidencePackage": "compiled-assessment/example-app/example-evidence-run/evidence.json",
+    "draftBrief": "compiled-assessment/example-app/example-evidence-run/assessment-brief.json",
+    "assessmentRoot": null,
+    "sourceRoots": [
+      "source/example-app"
+    ],
+    "priorState": null
+  },
+  "preferences": {
+    "maxQuestionsPerRound": null
+  },
+  "components": [
+    {
+      "id": "web",
+      "name": "Web front end",
+      "evidence": [
+        "source/example-app/Web/Web.csproj"
+      ]
+    },
+    {
+      "id": "api",
+      "name": "Service API",
+      "evidence": [
+        "source/example-app/Api/Api.csproj"
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "id": "FACT-001",
+      "statement": "The web front end is a server-rendered application on an out-of-support framework version, hosted on a Windows web server",
+      "evidence": [
+        "source/example-app/Web/Web.config:12",
+        "source/example-app/Web/Web.csproj:8"
+      ],
+      "status": "found",
+      "source": "subagent"
+    },
+    {
+      "id": "FACT-002",
+      "statement": "Both components read and write one shared relational database",
+      "evidence": [
+        "source/example-app/Web/Web.config:20",
+        "source/example-app/Api/appsettings.json:4"
+      ],
+      "status": "found",
+      "source": "evidence-package"
+    },
+    {
+      "id": "FACT-003",
+      "statement": "Whether the service API hosts in-process scheduled jobs (lookup in progress)",
+      "evidence": [],
+      "status": "pending",
+      "source": "subagent"
+    },
+    {
+      "id": "FACT-004",
+      "statement": "Peak concurrent users are not recorded in source, configuration or the evidence package",
+      "evidence": [],
+      "status": "not-found",
+      "source": "direct-search"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "scope",
+      "title": "Modernisation scope and components",
+      "layer": "framing",
+      "dependsOn": [],
+      "needsFacts": [],
+      "kind": "decision",
+      "briefField": null,
+      "producesAzureServices": false,
+      "status": "settled",
+      "recommendation": {
+        "answer": "Modernise both components (web, api) together with their shared database; nothing excluded",
+        "rationale": "Both components share one database, so splitting scope adds coexistence work",
+        "evidence": [
+          "FACT-002"
+        ]
+      },
+      "decision": {
+        "answer": "Modernise both components (web, api) together with their shared database; nothing excluded",
+        "provenance": "yes",
+        "round": 1,
+        "decidedAt": "2026-10-27T09:35:00Z",
+        "acceptedRecommendation": true
+      },
+      "reason": null,
+      "owner": null,
+      "azureServices": [],
+      "history": []
+    },
+    {
+      "id": "platform-baselines",
+      "title": "Organisation platform baselines",
+      "layer": "framing",
+      "dependsOn": [],
+      "needsFacts": [],
+      "kind": "business-fact",
+      "briefField": "constraints",
+      "producesAzureServices": false,
+      "status": "settled",
+      "recommendation": {
+        "answer": "Confirm with the enterprise architecture team which landing zone, shared services and mandated or banned services apply",
+        "rationale": "No platform standards are visible in source or evidence; standards can override team proposals",
+        "evidence": []
+      },
+      "decision": {
+        "answer": "Deploy into the organisation's existing Azure landing zone; no enterprise API gateway, ESB, data platform or shared services are mandated",
+        "provenance": "Q2: B - existing landing zone, nothing else is mandated",
+        "round": 1,
+        "decidedAt": "2026-10-27T09:35:00Z",
+        "acceptedRecommendation": false
+      },
+      "reason": null,
+      "owner": null,
+      "azureServices": [],
+      "history": []
+    },
+    {
+      "id": "drivers",
+      "title": "Modernisation drivers and priorities",
+      "layer": "framing",
+      "dependsOn": [],
+      "needsFacts": [],
+      "kind": "decision",
+      "briefField": "priorities",
+      "producesAzureServices": false,
+      "status": "settled",
+      "recommendation": {
+        "answer": "Remove the out-of-support framework risk first, then reduce hosting operations effort",
+        "rationale": "The web framework version is out of support (FACT-001)",
+        "evidence": [
+          "FACT-001"
+        ]
+      },
+      "decision": {
+        "answer": "Remove the out-of-support framework risk first, then reduce hosting operations effort",
+        "provenance": "yes",
+        "round": 1,
+        "decidedAt": "2026-10-27T09:35:00Z",
+        "acceptedRecommendation": true
+      },
+      "reason": null,
+      "owner": null,
+      "azureServices": [],
+      "history": []
+    },
+    {
+      "id": "constraints",
+      "title": "Delivery and policy constraints",
+      "layer": "framing",
+      "dependsOn": [],
+      "needsFacts": [],
+      "kind": "business-fact",
+      "briefField": "constraints",
+      "producesAzureServices": false,
+      "status": "assumed",
+      "recommendation": {
+        "answer": "Treat deadline, budget posture and data residency as unknowns owned by the programme sponsor; plan without a fixed date until supplied",
+        "rationale": "No deadline, budget or residency obligation appears in the evidence",
+        "evidence": []
+      },
+      "decision": {
+        "answer": "Treat deadline, budget posture and data residency as unknowns owned by the programme sponsor; plan without a fixed date until supplied",
+        "provenance": "Q3: don't know",
+        "round": 1,
+        "decidedAt": "2026-10-27T09:35:00Z",
+        "acceptedRecommendation": false
+      },
+      "reason": "User did not know the delivery deadline, budget posture or residency obligation",
+      "owner": "Programme sponsor",
+      "azureServices": [],
+      "history": []
+    },
+    {
+      "id": "users-channels",
+      "title": "Users, channels and access patterns",
+      "layer": "framing",
+      "dependsOn": [],
+      "needsFacts": [
+        "FACT-004"
+      ],
+      "kind": "business-fact",
+      "briefField": "constraints",
+      "producesAzureServices": false,
+      "status": "deferred",
+      "recommendation": {
+        "answer": "Ask the product owner for peak concurrent users and channels; carry them as an owned unknown until supplied",
+        "rationale": "Peak load is not discoverable from source (FACT-004); a guessed number would mislead sizing",
+        "evidence": [
+          "FACT-004"
+        ]
+      },
+      "decision": null,
+      "reason": "Peak concurrency and external channels need product analytics the user does not have yet",
+      "owner": "Product owner",
+      "azureServices": [],
+      "history": []
+    },
+    {
+      "id": "shared-platform-reuse",
+      "title": "Shared platform reuse",
+      "layer": "strategy",
+      "dependsOn": [
+        "platform-baselines"
+      ],
+      "needsFacts": [],
+      "kind": "decision",
+      "briefField": "constraints",
+      "producesAzureServices": true,
+      "status": "not-applicable",
+      "recommendation": null,
+      "decision": null,
+      "reason": "platform-baselines (round 1): no enterprise API gateway, ESB, data platform or shared services exist to reuse",
+      "owner": null,
+      "azureServices": [],
+      "history": []
+    },
+    {
+      "id": "disposition@web",
+      "title": "Component disposition",
+      "layer": "strategy",
+      "dependsOn": [
+        "scope",
+        "drivers",
+        "platform-baselines",
+        "constraints"
+      ],
+      "needsFacts": [
+        "FACT-001"
+      ],
+      "kind": "decision",
+      "briefField": "targetAlternatives",
+      "producesAzureServices": false,
+      "status": "open",
+      "recommendation": {
+        "answer": "Refactor the web front end onto a supported framework while keeping its behaviour",
+        "rationale": "The framework version is out of support (FACT-001); nothing suggests the business process must change",
+        "evidence": [
+          "FACT-001"
+        ]
+      },
+      "decision": null,
+      "reason": null,
+      "owner": null,
+      "azureServices": [],
+      "history": []
+    },
+    {
+      "id": "disposition@api",
+      "title": "Component disposition",
+      "layer": "strategy",
+      "dependsOn": [
+        "scope",
+        "drivers",
+        "platform-baselines",
+        "constraints"
+      ],
+      "needsFacts": [
+        "FACT-003"
+      ],
+      "kind": "decision",
+      "briefField": "targetAlternatives",
+      "producesAzureServices": false,
+      "status": "open",
+      "recommendation": null,
+      "decision": null,
+      "reason": null,
+      "owner": null,
+      "azureServices": [],
+      "history": []
+    }
+  ],
+  "rounds": [
+    {
+      "number": 1,
+      "askedAt": "2026-10-27T09:10:00Z",
+      "nodeIds": [
+        "scope",
+        "platform-baselines",
+        "drivers",
+        "constraints",
+        "users-channels"
+      ],
+      "challengeIds": [],
+      "answeredAt": "2026-10-27T09:35:00Z"
+    }
+  ],
+  "challenges": [],
+  "confirmation": null
+}

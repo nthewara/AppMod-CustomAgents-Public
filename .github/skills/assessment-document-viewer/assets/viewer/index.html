@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A local, read-only library of assessment documents and rendered architecture diagrams.">
+  <title>Assessment Library</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="generated/manifest.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Document library">
+      <a class="brand" href="#" aria-label="Library home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span id="library-title">Assessment Library</span><span class="edition">01</span></a>
+      <div class="workspace-label" id="workspace-label">DOCUMENT WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Library views">
+        <a href="#" data-nav="home"><span aria-hidden="true">&#9638;</span> Overview <span class="nav-arrow" aria-hidden="true">&#8599;</span></a>
+        <a href="#view=documents" data-nav="documents"><span aria-hidden="true">&#9776;</span> All documents <span class="nav-count" id="document-count"></span></a>
+        <a href="#view=diagrams" data-nav="diagrams"><span aria-hidden="true">&#9671;</span> Diagram atlas <span class="nav-count" id="diagram-count"></span></a>
+      </nav>
+      <div class="search-wrap"><label class="sr-only" for="search">Search documents and content</label><span aria-hidden="true">&#9906;</span><input id="search" type="search" placeholder="Search the library..." autocomplete="off"><kbd title="Keyboard shortcut">/</kbd></div>
+      <div class="explorer-label"><span>FOLDER EXPLORER</span><button id="collapse" type="button" title="Collapse folders" aria-label="Collapse all folders">&#8863;</button></div>
+      <nav class="file-tree" id="file-tree" aria-label="Assessment folders"></nav>
+      <footer class="sidebar-footer"><span class="status-dot"></span><span>Local files. Original evidence.</span><span class="readonly">READ ONLY</span></footer>
+    </aside>
+    <div class="workspace">
+      <header class="topbar"><button class="menu-button" id="menu" aria-label="Toggle document navigation" aria-expanded="false">&#9776;</button><div class="breadcrumb" id="breadcrumb">Workspace <span>/</span> Overview</div><div class="topbar-right"><span class="local-badge"><span class="status-dot"></span> OFFLINE READY</span><span class="source-label" id="source-label">Read-only source</span></div></header>
+      <main id="main" tabindex="-1">
+        <div id="library-view" class="library-view"></div>
+        <section id="reader-view" class="reader-view" hidden aria-label="Document reader">
+          <div class="reader-header"><div class="reader-heading"><div class="eyebrow" id="reader-path"></div><h1 id="reader-title"></h1></div><div class="reader-actions"><a id="open-original" class="button" target="_blank" rel="noopener noreferrer">New tab <span aria-hidden="true">&#8599;</span></a><a id="download-original" class="button" download>Download <span aria-hidden="true">&#8595;</span></a><button type="button" class="button" id="print">Print</button></div></div>
+          <div class="reader-toolbar"><div class="view-tabs" role="group" aria-label="Document display"><button id="rendered-tab" class="active" aria-pressed="true" type="button">Rendered</button><button id="source-tab" aria-pressed="false" type="button">Source</button></div><span id="reader-meta"></span><button id="toc-toggle" class="text-button" type="button" aria-expanded="true" aria-controls="outline">Contents &#9776;</button></div>
+          <div class="reader-body"><iframe id="document-frame" title="Assessment document" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"></iframe><aside id="outline" class="outline" aria-label="Document contents"></aside></div>
+        </section>
+      </main>
+      <footer class="workspace-footer"><span><span id="library-footer">ASSESSMENT LIBRARY</span><span class="footer-divider">/</span> EVIDENCE, CONNECTED.</span><span id="build-date"></span></footer>
+    </div>
+  </div>
+  <dialog id="image-dialog" aria-labelledby="image-title"><header><div><span class="eyebrow">DIAGRAM INSPECTOR</span><h2 id="image-title"></h2></div><button id="close-image" class="button" type="button" aria-label="Close diagram">Close &#215;</button></header><div class="image-tools"><button class="button" type="button" id="zoom-out" aria-label="Zoom out">-</button><span id="zoom-label">100%</span><button class="button" type="button" id="zoom-in" aria-label="Zoom in">+</button><button class="button" type="button" id="zoom-fit">Fit</button><a class="button" id="download-png" download>Download PNG</a><a class="button" id="download-svg" download>Download SVG</a></div><div class="image-stage"><img id="dialog-image" alt=""></div></dialog>
+  <div id="notification" class="notification" role="status" hidden></div>
+  <noscript><p class="fatal-error">Enable JavaScript to browse the local assessment library.</p></noscript>
+</body>
+</html>

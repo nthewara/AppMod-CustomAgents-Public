@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>{{APPLICATION}} | Modernisation assessment</title>
+  <style>
+    :root { color-scheme: light; --ink: #172f36; --muted: #45616a; --paper: #f4f2e9; --line: #c8d3ce; --accent: #00685e; --warn: #744407; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: "Segoe UI", sans-serif; line-height: 1.6; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:focus-visible { outline: 3px solid var(--warn); outline-offset: 4px; }
+    .skip { position: absolute; left: 1rem; top: -5rem; padding: .8rem; background: white; z-index: 2; }
+    .skip:focus { top: 1rem; }
+    header { background: var(--ink); color: #fff; padding: 3rem max(1.2rem, calc((100vw - 1200px) / 2)); border-top: 7px solid #68c2ab; }
+    .eyebrow { font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2rem, 5vw, 3.7rem); line-height: 1.12; margin: .6rem 0 1rem; overflow-wrap: anywhere; }
+    header p { max-width: 75ch; }
+    .metadata { color: #c6ded8; overflow-wrap: anywhere; }
+    .summary { max-width: 1200px; margin: 1.5rem auto; padding: 0 1.2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .card { border: 1px solid var(--line); border-top: 4px solid var(--accent); background: #fff; padding: 1.2rem; }
+    .card h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; margin-top: 0; color: var(--muted); }
+    .card p { margin-bottom: 0; }
+    .review { border-top-color: var(--warn); }
+    .layout { max-width: 1200px; margin: 2rem auto; padding: 0 1.2rem; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 2.5rem; }
+    nav { align-self: start; position: sticky; top: 1rem; }
+    nav ol { padding: 0; list-style: none; margin-top: 0; }
+    nav li { border-bottom: 1px solid var(--line); padding: .6rem 0; }
+    nav a { text-decoration: none; font-size: .9rem; }
+    main { min-width: 0; }
+    section { margin-bottom: 3rem; scroll-margin-top: 1rem; }
+    section h2 { font-family: Georgia, serif; font-size: 1.8rem; font-weight: 400; border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
+    h3 { font-size: 1.05rem; margin-top: 1.7rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; background: white; font-size: .9rem; }
+    caption { text-align: left; padding: .8rem; font-weight: 600; }
+    th, td { padding: .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: #e5eee8; }
+    td, p, li { overflow-wrap: anywhere; }
+    pre { overflow-x: auto; }
+    .notice { border-left: 4px solid var(--warn); padding: .8rem 1rem; background: #fff5df; }
+    footer { max-width: 1200px; margin: 2rem auto; border-top: 1px solid var(--line); padding: 1.5rem 1.2rem; color: var(--muted); font-size: .85rem; }
+    @media (max-width: 760px) {
+      .summary, .layout { grid-template-columns: 1fr; }
+      .layout { gap: 1rem; }
+      nav { position: static; }
+      header { padding: 2rem 1.2rem; }
+    }
+    @media print {
+      body { background: white; font-size: 10pt; }
+      header { background: white; color: var(--ink); padding: 1rem 0; }
+      .metadata { color: var(--muted); }
+      nav, .skip { display: none; }
+      .layout { display: block; padding: 0; }
+      .summary { padding: 0; }
+      section h2 { break-after: avoid; }
+      tr, .card { break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#assessment">Skip to assessment</a>
+  <header>
+    <div class="eyebrow">Architecture review / evidence-led assessment</div>
+    <h1>{{APPLICATION}}</h1>
+    <p>{{DECISION_SUMMARY}}</p>
+    <p class="metadata">Run {{RUN_ID}} | Evidence {{EVIDENCE_RUN}} | Brief {{BRIEF_ID}}</p>
+  </header>
+  <div class="summary" aria-label="Assessment summary">
+    <div class="card"><h2>Assessment status</h2><p>{{STATUS_AND_VALIDATION}}</p></div>
+    <div class="card"><h2>Relative complexity</h2><p>{{COMPLEXITY_SUMMARY}}</p></div>
+    <div class="card review"><h2>Outstanding review</h2><p>{{REVIEW_SUMMARY}}</p></div>
+  </div>
+  <div class="layout">
+    <nav aria-label="Assessment sections">
+      <ol>
+        <li><a href="#current-state">01 / Current State</a></li>
+        <li><a href="#drivers">02 / Modernization Drivers</a></li>
+        <li><a href="#findings">03 / Technical Findings</a></li>
+        <li><a href="#options">04 / Modernization Options</a></li>
+        <li><a href="#recommendation">05 / Recommended Strategy</a></li>
+        <li><a href="#risks">06 / Risks and Dependencies</a></li>
+        <li><a href="#scope">07 / Modernization Scope</a></li>
+        <li><a href="#success">08 / Success Criteria</a></li>
+        <li><a href="#evidence">Evidence and validation</a></li>
+      </ol>
+    </nav>
+    <main id="assessment">
+      <section id="current-state"><h2>1. Current State</h2>{{CURRENT_STATE_HTML}}</section>
+      <section id="drivers"><h2>2. Modernization Drivers</h2>{{DRIVERS_HTML}}</section>
+      <section id="findings"><h2>3. Technical Findings</h2>{{FINDINGS_HTML}}</section>
+      <section id="options">
+        <h2>4. Modernization Options</h2>
+        <p>Rehost / Replatform / Refactor / Rebuild / Retire / Retain / Re-architect</p>
+        <p class="notice">Re-architect is a programme-specific seventh category extending Microsoft's six. It is not an official Microsoft 7 Rs taxonomy.</p>
+        {{OPTIONS_HTML}}
+        <h3>Complexity profiles</h3>{{COMPLEXITY_HTML}}
+        <h3>Operational and cost implications</h3>{{COST_IMPLICATIONS_HTML}}
+      </section>
+      <section id="recommendation"><h2>5. Recommended Strategy</h2>{{RECOMMENDATION_HTML}}</section>
+      <section id="risks">
+        <h2>6. Risks and Dependencies</h2>{{RISKS_HTML}}
+        <h3>Changes since prior assessment</h3>{{CHANGES_HTML}}
+      </section>
+      <section id="scope">
+        <h2>7. Modernization Scope</h2>{{SCOPE_HTML}}
+        <h3>Suggested assessment decisions</h3>{{NEXT_DECISIONS_HTML}}
+      </section>
+      <section id="success"><h2>8. Success Criteria</h2>{{SUCCESS_CRITERIA_HTML}}</section>
+      <section id="evidence"><h2>Evidence and validation</h2>{{EVIDENCE_HTML}}</section>
+    </main>
+  </div>
+  <footer>Assessment only. No source changes, deployment, verified remediation or compliance certification. Complexity points are not time estimates.</footer>
+</body>
+</html>

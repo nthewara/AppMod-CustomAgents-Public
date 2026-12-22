@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.2",
+  "packageType": "assessment-brief",
+  "id": "replace-with-brief-id",
+  "status": "draft",
+  "applicationId": "replace-with-application-id",
+  "inputPackage": {
+    "path": "compiled-assessment/replace-app/replace-run/evidence.json",
+    "runId": "replace-run"
+  },
+  "sources": [
+    {"sourceId": "replace-source-id", "revision": null}
+  ],
+  "targetAlternatives": [
+    {
+      "id": "replace-option-id",
+      "name": "Target hypothesis, not an approved requirement",
+      "description": "Replace with explicit architecture, hosting and stack boundaries",
+      "componentIds": ["replace-component-id"]
+    }
+  ],
+  "idealTargetId": "replace-option-id",
+  "constraints": [],
+  "unknowns": ["Replace with actual outstanding facts"],
+  "priorities": ["Replace with confirmed comparison priorities"],
+  "rubric": {
+    "id": "provisional-fibonacci",
+    "basis": "provisional",
+    "anchors": [
+      {"points": 1, "description": "Narrow understood area; isolated validation"},
+      {"points": 2, "description": "Small local scope; limited coupling"},
+      {"points": 3, "description": "Related changes; understood integration"},
+      {"points": 5, "description": "Cross-component or data compatibility"},
+      {"points": 8, "description": "Substantial coupling or transition"},
+      {"points": 13, "description": "Broad understood coupled concerns"}
+    ],
+    "limitations": ["Relative complexity, not time; must be explicitly approved"]
+  },
+  "confirmation": null
+}

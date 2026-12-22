@@ -1,0 +1,56 @@
+{
+  "_comment": "Data-driven rules used by build_report.py. Edit freely - regexes are Python syntax, matched case-insensitively. Workstream order is the display order; each colour is a slot of the validated categorical palette (s1..s8) chosen so adjacent pairs pass the CVD check and none imitates the severity colours. Re-run the dataviz validator if you reorder.",
+
+  "workstreams": [
+    {"id": "secret-rotation", "label": "Rotate exposed secrets", "when": "Immediately", "meaning": "Credentials, tokens or keys committed to source. Anyone with read access to the repository, or its history, can use them.", "action": "Revoke and rotate each secret, remove it from source and history, and move it to Azure Key Vault or a managed identity. Turn on push protection so new secrets are blocked at commit time.", "color": "s8"},
+    {"id": "code-fix", "label": "Code remediation", "when": "Regardless of target", "meaning": "Vulnerabilities in the application's own code, such as injection, cross-site scripting, open redirects, path traversal and unsafe deserialization. A rehost or replatform carries them across unchanged.", "action": "Fix in source and carry the fixes into the modernized code base. Copilot Autofix can propose a patch for most CodeQL alerts. Prioritise critical and high findings first, and internet-facing applications first.", "color": "s1"},
+    {"id": "config-hardening", "label": "Configuration and build hardening", "when": "Now", "meaning": "Insecure settings rather than code defects, such as cookie flags, missing security headers, debug builds and artifact repositories reached over HTTP.", "action": "Fix in Web.config, pom.xml or the pipeline definition. These are usually one-line changes. Modern platforms such as ASP.NET Core and Spring Boot 3 ship secure defaults for most of them.", "color": "s3"},
+    {"id": "framework-upgrade", "label": "Framework and runtime modernization", "when": "With modernization", "meaning": "Findings caused by end-of-life frameworks, major-version-behind packages, or old third-party libraries copied into the source tree. Patching in place is hard or impossible.", "action": "Schedule these into the modernization roadmap, for example Java 8 to 21 with Spring Boot 3, .NET Framework to .NET 8 or later, AngularJS to Angular, and bundled jQuery or Bootstrap to managed packages. GitHub Copilot app modernization can automate much of the framework and runtime upgrade.", "color": "s7"},
+    {"id": "quick-win", "label": "Patch-level dependency upgrades", "when": "Now", "meaning": "Vulnerable packages where a fixed version exists within the same major version, so the upgrade is low risk.", "action": "Accept Dependabot security update pull requests or bump to the patched version and regenerate lockfiles. Regression risk is low.", "color": "s6"},
+    {"id": "cleanup", "label": "Remove backup and duplicate code", "when": "Now", "meaning": "Findings inside backup folders or copied project folders. They add attack surface and make the code base look bigger, but nobody ships them.", "action": "Delete backup copies from the main branch (history keeps them). This lowers alert counts and shrinks what the modernization has to assess and migrate.", "color": "s5"},
+    {"id": "no-fix", "label": "No patched version available", "when": "Assess", "meaning": "Vulnerable packages for which no fixed version has been published on any line the application uses.", "action": "Replace the component, isolate or mitigate the affected feature, or record an accepted risk with an owner and a review date.", "color": "s4"},
+    {"id": "code-quality", "label": "Code quality (non-security)", "when": "Backlog", "meaning": "CodeQL quality findings with no security severity.", "action": "Track in the engineering backlog. Most are resolved naturally during refactoring.", "color": "muted"}
+  ],
+
+  "code_origin": {
+    "_comment": "Path-based. First match wins in this order: backup, test, vendored; otherwise first-party.",
+    "backup": "(^|/)(backup\\d*|bak|old|_old|archive[sd]?|copy of [^/]*|[^/]*[-_ ](old|backup\\d*|copy))(/|$)|\\.(bak|old|orig)$",
+    "test": "(^|/)(tests?|__tests__|specs?|e2e|app_test|testing|[^/]*\\.tests?|[^/]*tests)(/|$)|\\.(spec|test)\\.[cm]?[jt]sx?$|(^|/)[^/]*(Tests?|Spec)\\.(cs|java|kt|vb)$|(^|/)(angular-mocks|jasmine[^/]*)\\.js$",
+    "vendored": "(^|/)(node_modules|bower_components|vendors?|third[-_ ]?party|wwwroot/lib|AjaxControlToolkit|ckeditor|tinymce|kendo)(/|$)|(^|/)packages/[^/]+\\.\\d+\\.\\d+[^/]*/|(^|/)libs?/[^/]+\\.(m?js|html?|css)$|\\.min\\.js$|(^|/)(jquery|angular|bootstrap|knockout|modernizr|moment|lodash|underscore|backbone|select2|datatables|respond|html5shiv|blockUI|additional-methods|require|handlebars|mustache|popper|d3|chart)([.-][^/]*)?\\.js$"
+  },
+
+  "code_rules": [
+    {"match": "^cs/web/(missing-x-frame-options|cookie-secure-not-set|cookie-httponly-not-set|broad-cookie-path|broad-cookie-domain|persistent-cookie|debug-binary|request-validation-disabled|large-max-request-length|disabled-header-checking)$",
+     "workstream": "config-hardening"},
+    {"match": "^(java/maven/non-https-url|js/insecure-dependency|actions/.*)$", "workstream": "config-hardening"}
+  ],
+
+  "eol_packages": [
+    {"ecosystem": "npm", "match": "^angular(-[a-z-]+)?$", "note": "AngularJS 1.x reached end of life in January 2022. Migrate to a supported framework such as Angular."},
+    {"ecosystem": "npm|nuget", "match": "^jquery$", "below_major": 3, "note": "jQuery 1.x and 2.x no longer receive fixes. Upgrade to 3.x or remove the dependency."},
+    {"ecosystem": "npm|nuget", "match": "^bootstrap$", "below_major": 5, "note": "Bootstrap 3 (end of life July 2019) and 4 (end of life January 2023) no longer receive security fixes."},
+    {"ecosystem": "maven", "match": "^org\\.springframework(\\.security)?:", "below_major": 6, "note": "Spring Framework and Spring Security 5.x and earlier are out of open-source support. New CVE fixes ship in 6.x, which needs Java 17+ and Jakarta EE."},
+    {"ecosystem": "maven", "match": "^org\\.springframework\\.boot:", "below_major": 3, "note": "Spring Boot 2.x is out of open-source support. Upgrade to Spring Boot 3.x (Java 17+)."},
+    {"ecosystem": "maven", "match": "^log4j:log4j$", "note": "Log4j 1.x reached end of life in August 2015. Migrate to Log4j 2 or SLF4J with Logback."},
+    {"ecosystem": "maven", "match": "^(org\\.apache\\.)?axis:axis$", "note": "Apache Axis 1.x is unmaintained. Replace the SOAP stack (for example with Apache CXF) or retire the integration."},
+    {"ecosystem": "maven", "match": "^(struts:struts|org\\.apache\\.struts:struts-(core|taglib|tiles|extras))$", "below_major": 2, "note": "Struts 1 reached end of life in 2013."},
+    {"ecosystem": "maven", "match": "^commons-lang:commons-lang$", "note": "Commons Lang 2.x is unmaintained. Migrate to commons-lang3."},
+    {"ecosystem": "npm", "match": "^vue$", "below_major": 3, "note": "Vue 2 reached end of life on 31 December 2023."},
+    {"ecosystem": "npm", "match": "^request$", "note": "The request package has been deprecated since February 2020."},
+    {"ecosystem": "npm", "match": "^node-sass$", "note": "node-sass and LibSass are deprecated. Move to the sass (Dart Sass) package."},
+    {"ecosystem": "npm", "match": "^karma$", "note": "Karma is deprecated. Angular has moved to newer test runners."}
+  ],
+
+  "owasp_2021": {
+    "A01 Broken Access Control": [22, 23, 35, 59, 200, 201, 219, 264, 275, 276, 284, 285, 352, 359, 377, 402, 425, 441, 497, 538, 540, 548, 552, 566, 601, 639, 651, 668, 706, 862, 863, 913, 922, 1275],
+    "A02 Cryptographic Failures": [261, 296, 310, 319, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 335, 336, 337, 338, 340, 347, 523, 720, 757, 759, 760, 780, 818, 916],
+    "A03 Injection": [20, 74, 75, 77, 78, 79, 80, 83, 87, 88, 89, 90, 91, 93, 94, 95, 96, 97, 98, 99, 113, 116, 138, 184, 470, 471, 564, 610, 643, 644, 652, 917],
+    "A04 Insecure Design": [73, 183, 209, 213, 235, 256, 257, 266, 269, 280, 311, 312, 313, 316, 419, 430, 434, 444, 451, 472, 501, 522, 525, 539, 579, 598, 602, 642, 646, 650, 653, 656, 657, 799, 807, 840, 841, 927, 1021, 1173],
+    "A05 Security Misconfiguration": [2, 11, 13, 15, 16, 260, 315, 520, 526, 537, 541, 547, 611, 614, 756, 776, 942, 1004, 1032, 1174],
+    "A06 Vulnerable and Outdated Components": [937, 1035, 1104],
+    "A07 Identification and Authentication Failures": [255, 259, 287, 288, 290, 294, 295, 297, 300, 302, 304, 306, 307, 346, 384, 521, 613, 620, 640, 798, 940, 1216],
+    "A08 Software and Data Integrity Failures": [345, 353, 426, 494, 502, 565, 784, 829, 830, 915],
+    "A09 Security Logging and Monitoring Failures": [117, 223, 532, 778],
+    "A10 Server-Side Request Forgery": [918]
+  }
+}

@@ -1,0 +1,741 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Compiled assessment contracts 1.2",
+  "oneOf": [
+    {"$ref": "#/$defs/reconciled"},
+    {"$ref": "#/$defs/brief"},
+    {"$ref": "#/$defs/assessment"},
+    {"$ref": "#/$defs/receipt"},
+    {"$ref": "#/$defs/aiUsageLedger"},
+    {"$ref": "#/$defs/executiveScorecard"},
+    {"$ref": "#/$defs/applicationReport"},
+    {"$ref": "#/$defs/planOnAPage"}
+  ],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "nullableText": {"type": ["string", "null"], "minLength": 1},
+    "texts": {"type": "array", "items": {"$ref": "#/$defs/text"}, "uniqueItems": true},
+    "confidence": {"enum": ["high", "medium", "low"]},
+    "dimension": {"enum": ["runtime-support", "dependency-vulnerabilities", "code-security", "maintainability-modernisation", "architecture-integrations", "deployment-cloud-readiness"]},
+    "coverageStatus": {"enum": ["assessed", "partial", "unassessed", "conflicting", "not-applicable"]},
+    "status": {"enum": ["in-progress", "completed", "completed-with-review"]},
+    "disposition": {"enum": ["Rehost", "Replatform", "Refactor", "Rebuild", "Retire", "Retain", "Re-architect"]},
+    "evidenceRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "inputId", "sourceId", "locator", "claim", "confidence", "limitations"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "kind": {"enum": ["scanner", "source", "manual-review", "official-reference"]},
+        "inputId": {"$ref": "#/$defs/nullableText"}, "sourceId": {"$ref": "#/$defs/nullableText"},
+        "locator": {"$ref": "#/$defs/text"}, "claim": {"$ref": "#/$defs/text"},
+        "confidence": {"$ref": "#/$defs/confidence"}, "limitations": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "review": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "category", "componentIds", "dimension", "material", "claims", "impact", "suggestedResolution", "confidence", "status", "decision", "decisionProvenance", "resolutionEvidenceIds", "withheldConclusions", "evidenceNeeded"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "category": {"enum": ["discrepancy", "gap", "scope", "revision", "input", "target"]},
+        "componentIds": {"$ref": "#/$defs/texts"}, "dimension": {"anyOf": [{"$ref": "#/$defs/dimension"}, {"type": "null"}]},
+        "material": {"type": "boolean"},
+        "claims": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["text", "findingIds", "evidenceIds"],
+            "properties": {"text": {"$ref": "#/$defs/text"}, "findingIds": {"$ref": "#/$defs/texts"}, "evidenceIds": {"$ref": "#/$defs/texts"}}
+          }
+        },
+        "impact": {"$ref": "#/$defs/text"}, "suggestedResolution": {"$ref": "#/$defs/nullableText"},
+        "confidence": {"$ref": "#/$defs/confidence"}, "status": {"enum": ["open", "accepted", "rejected", "resolved"]},
+        "decision": {"$ref": "#/$defs/nullableText"}, "decisionProvenance": {"$ref": "#/$defs/nullableText"},
+        "resolutionEvidenceIds": {"$ref": "#/$defs/texts"}, "withheldConclusions": {"$ref": "#/$defs/texts"},
+        "evidenceNeeded": {"$ref": "#/$defs/texts"}
+      },
+      "allOf": [{
+        "if": {"properties": {"status": {"const": "resolved"}}},
+        "then": {"properties": {"resolutionEvidenceIds": {"minItems": 1}}}
+      }, {
+        "if": {"properties": {"status": {"enum": ["accepted", "rejected"]}}},
+        "then": {"properties": {"decision": {"$ref": "#/$defs/text"}, "decisionProvenance": {"$ref": "#/$defs/text"}}}
+      }]
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "root", "repository", "revision", "revisionBasis", "access"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "root": {"$ref": "#/$defs/text"},
+        "repository": {"$ref": "#/$defs/nullableText"}, "revision": {"$ref": "#/$defs/nullableText"},
+        "revisionBasis": {"$ref": "#/$defs/text"}, "access": {"enum": ["available", "partial", "unavailable"]}
+      }
+    },
+    "input": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "path", "format", "tool", "toolVersion", "assessedAt", "rules", "declaredScope", "sourceIds", "assessedRevision", "revisionMatch", "readability", "limitations"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "path": {"$ref": "#/$defs/text"}, "format": {"$ref": "#/$defs/text"},
+        "tool": {"$ref": "#/$defs/nullableText"}, "toolVersion": {"$ref": "#/$defs/nullableText"},
+        "assessedAt": {"$ref": "#/$defs/nullableText"}, "rules": {"$ref": "#/$defs/texts"},
+        "declaredScope": {"$ref": "#/$defs/nullableText"}, "sourceIds": {"$ref": "#/$defs/texts"},
+        "assessedRevision": {"$ref": "#/$defs/nullableText"}, "revisionMatch": {"enum": ["matched", "mismatched", "unknown"]},
+        "readability": {"enum": ["readable", "partial", "unsupported", "unavailable"]},
+        "limitations": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "component": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "kind", "sourceIds", "paths", "languages", "evidenceIds"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "name": {"$ref": "#/$defs/text"}, "kind": {"$ref": "#/$defs/text"},
+        "sourceIds": {"$ref": "#/$defs/texts"}, "paths": {"$ref": "#/$defs/texts"},
+        "languages": {"$ref": "#/$defs/texts"}, "evidenceIds": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "finding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "originalFindingIds", "inputIds", "componentIds", "dimension", "originalLabels", "claim", "basis", "evidenceIds", "confidence", "limitations"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "originalFindingIds": {"$ref": "#/$defs/texts"},
+        "inputIds": {"$ref": "#/$defs/texts"}, "componentIds": {"$ref": "#/$defs/texts"},
+        "dimension": {"$ref": "#/$defs/dimension"}, "originalLabels": {"$ref": "#/$defs/texts"},
+        "claim": {"$ref": "#/$defs/text"}, "basis": {"enum": ["reported", "observed", "inferred"]},
+        "evidenceIds": {"$ref": "#/$defs/texts"}, "confidence": {"$ref": "#/$defs/confidence"},
+        "limitations": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["componentId", "language", "dimension", "status", "findingIds", "evidenceIds", "reason", "residualUnknowns", "inputCoverageIds"],
+      "properties": {
+        "componentId": {"$ref": "#/$defs/text"}, "language": {"$ref": "#/$defs/nullableText"},
+        "dimension": {"$ref": "#/$defs/dimension"}, "status": {"$ref": "#/$defs/coverageStatus"},
+        "findingIds": {"$ref": "#/$defs/texts"}, "evidenceIds": {"$ref": "#/$defs/texts"},
+        "reason": {"$ref": "#/$defs/text"}, "residualUnknowns": {"$ref": "#/$defs/texts"},
+        "inputCoverageIds": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "inputCoverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "inputId", "componentId", "language", "dimension", "scope", "status", "method", "findingIds", "evidenceIds", "reason", "limitations"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "inputId": {"$ref": "#/$defs/text"},
+        "componentId": {"$ref": "#/$defs/text"}, "language": {"$ref": "#/$defs/nullableText"},
+        "dimension": {"$ref": "#/$defs/dimension"},
+        "scope": {"enum": ["included", "excluded", "unsupported", "unknown", "not-applicable"]},
+        "status": {"$ref": "#/$defs/coverageStatus"}, "method": {"$ref": "#/$defs/text"},
+        "findingIds": {"$ref": "#/$defs/texts"}, "evidenceIds": {"$ref": "#/$defs/texts"},
+        "reason": {"$ref": "#/$defs/text"}, "limitations": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "manualCheck": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "componentId", "dimension", "scope", "method", "evidenceIds", "result", "limitations"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "componentId": {"$ref": "#/$defs/text"}, "dimension": {"$ref": "#/$defs/dimension"},
+        "scope": {"$ref": "#/$defs/text"}, "method": {"$ref": "#/$defs/text"},
+        "evidenceIds": {"$ref": "#/$defs/texts"}, "result": {"$ref": "#/$defs/text"}, "limitations": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "validation": {
+      "type": "object", "additionalProperties": false, "required": ["method", "limitations"],
+      "properties": {"method": {"enum": ["manual", "external-validator"]}, "limitations": {"$ref": "#/$defs/texts"}}
+    },
+    "reconciled": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "packageType", "runId", "status", "application", "sources", "inputs", "components", "evidence", "findings", "inputCoverage", "coverage", "reviews", "manualChecks", "limitations", "validation", "artifacts"],
+      "properties": {
+        "schemaVersion": {"const": "1.2"}, "packageType": {"const": "reconciled-assessment"}, "runId": {"$ref": "#/$defs/text"},
+        "status": {"$ref": "#/$defs/status"},
+        "application": {
+          "type": "object", "additionalProperties": false, "required": ["id", "name", "scopeDescription", "exclusions"],
+          "properties": {"id": {"$ref": "#/$defs/text"}, "name": {"$ref": "#/$defs/text"}, "scopeDescription": {"$ref": "#/$defs/text"}, "exclusions": {"$ref": "#/$defs/texts"}}
+        },
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+        "inputs": {"type": "array", "items": {"$ref": "#/$defs/input"}},
+        "components": {"type": "array", "items": {"$ref": "#/$defs/component"}},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidenceRecord"}},
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+        "inputCoverage": {"type": "array", "items": {"$ref": "#/$defs/inputCoverage"}},
+        "coverage": {"type": "array", "items": {"$ref": "#/$defs/coverage"}},
+        "reviews": {"type": "array", "items": {"$ref": "#/$defs/review"}},
+        "manualChecks": {"type": "array", "items": {"$ref": "#/$defs/manualCheck"}},
+        "limitations": {"$ref": "#/$defs/texts"}, "validation": {"$ref": "#/$defs/validation"},
+        "artifacts": {
+          "type": "object", "additionalProperties": false, "required": ["evidence", "reconciliation", "toBeReviewed", "brief"],
+          "properties": {"evidence": {"$ref": "#/$defs/text"}, "reconciliation": {"$ref": "#/$defs/text"}, "toBeReviewed": {"$ref": "#/$defs/nullableText"}, "brief": {"$ref": "#/$defs/text"}}
+        }
+      }
+    },
+    "relativePath": {"type": "string", "minLength": 1, "not": {"pattern": "^(/|\\\\|[A-Za-z]:)"}},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "hashedFile": {
+      "type": "object", "additionalProperties": false, "required": ["path", "sha256"],
+      "properties": {"path": {"$ref": "#/$defs/relativePath"}, "sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "receipt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "packageType", "validatedAt", "validator", "workspace", "artifact", "inputs", "arguments", "result", "exitCode", "checksPerformed", "errors", "limitations"],
+      "properties": {
+        "schemaVersion": {"const": "1.2"}, "packageType": {"const": "validation-receipt"},
+        "validatedAt": {"type": "string", "format": "date-time"},
+        "validator": {"$ref": "#/$defs/hashedFile"},
+        "workspace": {
+          "type": "object", "additionalProperties": false, "required": ["root", "commit", "uncommittedChanges"],
+          "properties": {
+            "root": {"const": "."},
+            "commit": {"type": ["string", "null"], "pattern": "^[a-f0-9]{40}$"},
+            "uncommittedChanges": {"type": ["boolean", "null"]}
+          }
+        },
+        "artifact": {
+          "type": "object", "additionalProperties": false, "required": ["path", "sha256", "packageType", "runId"],
+          "properties": {
+            "path": {"$ref": "#/$defs/relativePath"}, "sha256": {"$ref": "#/$defs/sha256"},
+            "packageType": {"enum": ["reconciled-assessment", "assessment-brief", "modernisation-options-assessment", "ai-usage-ledger", "executive-scorecard", "application-assessment-report", "plan-on-a-page"]},
+            "runId": {"$ref": "#/$defs/nullableText"}
+          }
+        },
+        "inputs": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["role", "path", "sha256"],
+            "properties": {
+              "role": {"enum": ["evidence", "brief", "plan", "assessment", "review", "scorecard", "aiUsage", "planOnAPage", "inputPackage"]},
+              "path": {"$ref": "#/$defs/relativePath"}, "sha256": {"$ref": "#/$defs/sha256"}
+            }
+          }
+        },
+        "artifactFiles": {"type": "array", "items": {"$ref": "#/$defs/hashedFile"}},
+        "arguments": {"type": "array", "items": {"$ref": "#/$defs/relativePath"}},
+        "result": {"enum": ["passed", "failed"]}, "exitCode": {"enum": [0, 1]},
+        "checksPerformed": {"$ref": "#/$defs/texts", "minItems": 1},
+        "errors": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "limitations": {"$ref": "#/$defs/texts", "minItems": 1}
+      },
+      "allOf": [{
+        "if": {"properties": {"result": {"const": "passed"}}},
+        "then": {"properties": {"exitCode": {"const": 0}, "errors": {"maxItems": 0}}},
+        "else": {"properties": {"exitCode": {"const": 1}, "errors": {"minItems": 1}}}
+      }]
+    },
+    "rubric": {
+      "type": "object", "additionalProperties": false, "required": ["id", "basis", "anchors", "limitations"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "basis": {"enum": ["team", "provisional"]},
+        "anchors": {
+          "type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": false, "required": ["points", "description"],
+            "properties": {"points": {"type": "integer", "minimum": 1}, "description": {"$ref": "#/$defs/text"}}
+          }
+        },
+        "limitations": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "brief": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "packageType", "id", "status", "applicationId", "inputPackage", "sources", "targetAlternatives", "idealTargetId", "constraints", "unknowns", "priorities", "rubric", "confirmation"],
+      "properties": {
+        "schemaVersion": {"const": "1.2"}, "packageType": {"const": "assessment-brief"}, "id": {"$ref": "#/$defs/text"},
+        "status": {"enum": ["draft", "confirmed"]}, "applicationId": {"$ref": "#/$defs/text"},
+        "inputPackage": {
+          "type": "object", "additionalProperties": false, "required": ["path", "runId"],
+          "properties": {"path": {"$ref": "#/$defs/text"}, "runId": {"$ref": "#/$defs/text"}}
+        },
+        "sources": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["sourceId", "revision"],
+            "properties": {"sourceId": {"$ref": "#/$defs/text"}, "revision": {"$ref": "#/$defs/nullableText"}}
+          }
+        },
+        "targetAlternatives": {
+          "type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "name", "description", "componentIds"],
+            "properties": {"id": {"$ref": "#/$defs/text"}, "name": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"}, "componentIds": {"$ref": "#/$defs/texts", "minItems": 1}}
+          }
+        },
+        "idealTargetId": {"$ref": "#/$defs/text"}, "constraints": {"$ref": "#/$defs/texts"},
+        "unknowns": {"$ref": "#/$defs/texts"}, "priorities": {"$ref": "#/$defs/texts", "minItems": 1},
+        "rubric": {"$ref": "#/$defs/rubric"},
+        "confirmation": {
+          "type": ["object", "null"], "additionalProperties": false,
+          "required": ["provenance", "confirmedAt", "contentSha256"],
+          "properties": {
+            "provenance": {"$ref": "#/$defs/text"}, "confirmedAt": {"type": "string", "format": "date-time"},
+            "contentSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          }
+        }
+      },
+      "allOf": [{
+        "if": {"properties": {"status": {"const": "confirmed"}}},
+        "then": {"properties": {"confirmation": {"type": "object"}}},
+        "else": {"properties": {"confirmation": {"type": "null"}}}
+      }]
+    },
+    "option": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "briefOptionIds", "componentDispositions", "architecturalChange", "targetDescription", "applicability", "benefits", "migrationRisks", "limitations", "evidenceIds", "findingIds", "reviewIds", "implications", "tradeOffs", "riskReduction", "residualRisks", "operationalAndCostImplications", "assumptions", "dependencies", "confidence", "conclusionStatus", "withheldReasons", "changeAreaIds"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "name": {"$ref": "#/$defs/text"}, "briefOptionIds": {"$ref": "#/$defs/texts", "minItems": 1},
+        "componentDispositions": {
+          "type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": false, "required": ["componentId", "disposition", "rationale"],
+            "properties": {"componentId": {"$ref": "#/$defs/text"}, "disposition": {"$ref": "#/$defs/disposition"}, "rationale": {"$ref": "#/$defs/text"}}
+          }
+        },
+        "architecturalChange": {"$ref": "#/$defs/text"}, "targetDescription": {"$ref": "#/$defs/text"},
+        "applicability": {"$ref": "#/$defs/text"}, "benefits": {"$ref": "#/$defs/texts"},
+        "migrationRisks": {"$ref": "#/$defs/texts"}, "limitations": {"$ref": "#/$defs/texts"},
+        "evidenceIds": {"$ref": "#/$defs/texts"}, "findingIds": {"$ref": "#/$defs/texts"}, "reviewIds": {"$ref": "#/$defs/texts"},
+        "implications": {"$ref": "#/$defs/texts"}, "tradeOffs": {"$ref": "#/$defs/texts"}, "riskReduction": {"$ref": "#/$defs/texts"},
+        "residualRisks": {"$ref": "#/$defs/texts"}, "operationalAndCostImplications": {"$ref": "#/$defs/texts"},
+        "assumptions": {"$ref": "#/$defs/texts"}, "dependencies": {"$ref": "#/$defs/texts"},
+        "confidence": {"$ref": "#/$defs/confidence"}, "conclusionStatus": {"enum": ["supported", "partial", "withheld", "not-applicable"]},
+        "withheldReasons": {"$ref": "#/$defs/texts"}, "changeAreaIds": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "changeArea": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "optionIds", "componentIds", "description", "evidenceIds", "reviewIds", "status", "pointsLow", "pointsHigh", "rubricId", "drivers", "assumptions", "dependencies", "confidence", "furtherAssessmentNeeded"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "optionIds": {"$ref": "#/$defs/texts", "minItems": 1},
+        "componentIds": {"$ref": "#/$defs/texts", "minItems": 1}, "description": {"$ref": "#/$defs/text"},
+        "evidenceIds": {"$ref": "#/$defs/texts"}, "reviewIds": {"$ref": "#/$defs/texts"},
+        "status": {"enum": ["estimated", "not-estimable", "exceeds-rubric", "withheld"]},
+        "pointsLow": {"type": ["integer", "null"], "minimum": 1}, "pointsHigh": {"type": ["integer", "null"], "minimum": 1},
+        "rubricId": {"$ref": "#/$defs/text"}, "drivers": {"$ref": "#/$defs/texts"},
+        "assumptions": {"$ref": "#/$defs/texts"}, "dependencies": {"$ref": "#/$defs/texts"},
+        "confidence": {"$ref": "#/$defs/confidence"}, "furtherAssessmentNeeded": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "summary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["optionId", "conclusion", "estimateKind", "indicativePointsLow", "indicativePointsHigh", "includedChangeAreaIds", "excludedChangeAreaIds", "limitations"],
+      "properties": {
+        "optionId": {"$ref": "#/$defs/text"}, "conclusion": {"$ref": "#/$defs/text"},
+        "estimateKind": {"enum": ["complete", "subtotal", "not-estimable"]},
+        "indicativePointsLow": {"type": ["integer", "null"], "minimum": 1},
+        "indicativePointsHigh": {"type": ["integer", "null"], "minimum": 1},
+        "includedChangeAreaIds": {"$ref": "#/$defs/texts"}, "excludedChangeAreaIds": {"$ref": "#/$defs/texts"},
+        "limitations": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "successCriterion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "componentIds", "optionIds", "baseline", "target", "verificationMethod", "evidenceIds", "status", "confirmationProvenance", "limitations"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "componentIds": {"$ref": "#/$defs/texts", "minItems": 1},
+        "optionIds": {"$ref": "#/$defs/texts", "minItems": 1}, "baseline": {"$ref": "#/$defs/nullableText"},
+        "target": {"$ref": "#/$defs/text"}, "verificationMethod": {"$ref": "#/$defs/text"},
+        "evidenceIds": {"$ref": "#/$defs/texts"}, "status": {"enum": ["proposed", "confirmed"]},
+        "confirmationProvenance": {"$ref": "#/$defs/nullableText"}, "limitations": {"$ref": "#/$defs/texts"}
+      },
+      "allOf": [{
+        "if": {"properties": {"status": {"const": "confirmed"}}},
+        "then": {"properties": {"confirmationProvenance": {"$ref": "#/$defs/text"}}},
+        "else": {"properties": {"confirmationProvenance": {"type": "null"}}}
+      }]
+    },
+    "assessment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "packageType", "runId", "status", "applicationId", "inputPackage", "confirmedBrief", "evidence", "labelMappings", "options", "changeAreas", "optionSummaries", "successCriteria", "reviews", "limitations", "validation", "policyView", "artifacts"],
+      "properties": {
+        "schemaVersion": {"const": "1.2"}, "packageType": {"const": "modernisation-options-assessment"},
+        "runId": {"$ref": "#/$defs/text"}, "status": {"$ref": "#/$defs/status"}, "applicationId": {"$ref": "#/$defs/text"},
+        "inputPackage": {
+          "type": "object", "additionalProperties": false, "required": ["path", "runId"],
+          "properties": {"path": {"$ref": "#/$defs/text"}, "runId": {"$ref": "#/$defs/text"}}
+        },
+        "confirmedBrief": {
+          "type": "object", "additionalProperties": false, "required": ["path", "id", "contentSha256"],
+          "properties": {"path": {"$ref": "#/$defs/text"}, "id": {"$ref": "#/$defs/text"}, "contentSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+        },
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidenceRecord"}},
+        "labelMappings": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["originalLabel", "originalDefinition", "disposition", "rationale", "evidenceIds"],
+            "properties": {"originalLabel": {"$ref": "#/$defs/text"}, "originalDefinition": {"$ref": "#/$defs/nullableText"}, "disposition": {"$ref": "#/$defs/disposition"}, "rationale": {"$ref": "#/$defs/text"}, "evidenceIds": {"$ref": "#/$defs/texts"}}
+          }
+        },
+        "options": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/option"}},
+        "changeAreas": {"type": "array", "items": {"$ref": "#/$defs/changeArea"}},
+        "optionSummaries": {"type": "array", "items": {"$ref": "#/$defs/summary"}},
+        "successCriteria": {"type": "array", "items": {"$ref": "#/$defs/successCriterion"}},
+        "reviews": {"type": "array", "items": {"$ref": "#/$defs/review"}}, "limitations": {"$ref": "#/$defs/texts"},
+        "validation": {"$ref": "#/$defs/validation"},
+        "policyView": {
+          "type": "object", "additionalProperties": false, "required": ["status", "reason"],
+          "properties": {"status": {"enum": ["not-requested", "deferred"]}, "reason": {"$ref": "#/$defs/text"}}
+        },
+        "artifacts": {
+          "type": "object", "additionalProperties": false, "required": ["assessmentJson", "assessmentMarkdown", "assessmentHtml", "toBeReviewed"],
+          "properties": {"assessmentJson": {"$ref": "#/$defs/text"}, "assessmentMarkdown": {"$ref": "#/$defs/text"}, "assessmentHtml": {"$ref": "#/$defs/text"}, "toBeReviewed": {"$ref": "#/$defs/nullableText"}}
+        }
+      }
+    },
+    "nonNegativeInteger": {"type": "integer", "minimum": 0},
+    "nullableCount": {"type": ["integer", "null"], "minimum": 0},
+    "artifactRef": {
+      "type": "object", "additionalProperties": false, "required": ["path", "runId"],
+      "properties": {"path": {"$ref": "#/$defs/text"}, "runId": {"$ref": "#/$defs/nullableText"}}
+    },
+    "usageTotals": {
+      "type": "object", "additionalProperties": false,
+      "required": ["calls", "inputTokens", "outputTokens", "cacheReadTokens", "reasoningTokens", "aiCredits"],
+      "properties": {
+        "calls": {"$ref": "#/$defs/nonNegativeInteger"}, "inputTokens": {"$ref": "#/$defs/nonNegativeInteger"},
+        "outputTokens": {"$ref": "#/$defs/nonNegativeInteger"}, "cacheReadTokens": {"$ref": "#/$defs/nullableCount"},
+        "reasoningTokens": {"$ref": "#/$defs/nullableCount"}, "aiCredits": {"type": "number", "minimum": 0}
+      }
+    },
+    "modelUsage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["model", "calls", "inputTokens", "outputTokens", "cacheReadTokens", "reasoningTokens", "aiCredits"],
+      "properties": {
+        "model": {"$ref": "#/$defs/text"}, "calls": {"$ref": "#/$defs/nonNegativeInteger"},
+        "inputTokens": {"$ref": "#/$defs/nonNegativeInteger"}, "outputTokens": {"$ref": "#/$defs/nonNegativeInteger"},
+        "cacheReadTokens": {"$ref": "#/$defs/nullableCount"}, "reasoningTokens": {"$ref": "#/$defs/nullableCount"},
+        "aiCredits": {"type": "number", "minimum": 0}
+      }
+    },
+    "sessionUsage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sessionId", "role", "relatedRunIds", "status", "reason", "models", "totals"],
+      "properties": {
+        "sessionId": {"$ref": "#/$defs/text"}, "role": {"$ref": "#/$defs/text"},
+        "relatedRunIds": {"$ref": "#/$defs/texts"},
+        "status": {"enum": ["recorded", "in-progress", "not-recorded"]},
+        "reason": {"$ref": "#/$defs/nullableText"},
+        "models": {"type": "array", "items": {"$ref": "#/$defs/modelUsage"}},
+        "totals": {"oneOf": [{"$ref": "#/$defs/usageTotals"}, {"type": "null"}]}
+      }
+    },
+    "aiUsageLedger": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "packageType", "applicationId", "runId", "capturedAt", "source", "unit", "sessions", "totals", "limitations"],
+      "properties": {
+        "schemaVersion": {"const": "1.2"}, "packageType": {"const": "ai-usage-ledger"},
+        "applicationId": {"$ref": "#/$defs/text"}, "runId": {"$ref": "#/$defs/text"},
+        "capturedAt": {"type": "string", "format": "date-time"},
+        "source": {"enum": ["copilot-session-store", "provider-export", "manual-entry"]},
+        "unit": {"const": "ai-credits"},
+        "sessions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sessionUsage"}},
+        "totals": {"$ref": "#/$defs/usageTotals"},
+        "limitations": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "scorecardRating": {"enum": ["strong", "adequate", "weak", "not-assessed"]},
+    "scorecardDimension": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "rating", "rule", "finding", "businessImpact", "evidence", "nextAction"],
+      "properties": {
+        "id": {"enum": ["SC-INTEGRITY", "SC-TRACEABILITY", "SC-COMPLETENESS", "SC-ACCURACY", "SC-COVERAGE", "SC-SECURITY", "SC-TARGET", "SC-SIZING", "SC-REVIEWS", "SC-AICOST"]},
+        "name": {"$ref": "#/$defs/text"}, "rating": {"$ref": "#/$defs/scorecardRating"},
+        "rule": {"$ref": "#/$defs/text"}, "finding": {"$ref": "#/$defs/text"},
+        "businessImpact": {"$ref": "#/$defs/text"},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}, "uniqueItems": true},
+        "nextAction": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "executiveScorecard": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "packageType", "applicationId", "runId", "generatedAt", "inputs", "dimensions", "overall", "limitations", "artifacts"],
+      "properties": {
+        "schemaVersion": {"const": "1.2"}, "packageType": {"const": "executive-scorecard"},
+        "applicationId": {"$ref": "#/$defs/text"}, "runId": {"$ref": "#/$defs/text"},
+        "generatedAt": {"type": "string", "format": "date-time"},
+        "inputs": {
+          "type": "object", "additionalProperties": false, "required": ["evidence", "brief", "assessment", "review", "aiUsage"],
+          "properties": {
+            "evidence": {"$ref": "#/$defs/artifactRef"},
+            "brief": {"oneOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+            "assessment": {"oneOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+            "review": {"oneOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+            "aiUsage": {"oneOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]}
+          }
+        },
+        "processStage": {"$ref": "#/$defs/processStage"},
+        "presentation": {"enum": ["executive-summary", "application-report"]},
+        "practiceAlignment": {"$ref": "#/$defs/practiceAlignment"},
+        "dimensions": {"type": "array", "minItems": 10, "maxItems": 10, "items": {"$ref": "#/$defs/scorecardDimension"}},
+        "overall": {
+          "type": "object", "additionalProperties": false, "required": ["decisionReadiness", "rationale"],
+          "properties": {"decisionReadiness": {"enum": ["ready", "conditional", "not-ready"]}, "rationale": {"$ref": "#/$defs/text"}}
+        },
+        "limitations": {"$ref": "#/$defs/texts"},
+        "artifacts": {
+          "type": "object", "additionalProperties": false, "required": ["scorecardJson", "executiveMarkdown", "executiveHtml"],
+          "properties": {"scorecardJson": {"$ref": "#/$defs/text"}, "executiveMarkdown": {"$ref": "#/$defs/text"}, "executiveHtml": {"$ref": "#/$defs/text"}}
+        }
+      }
+    },
+    "alignmentRating": {"enum": ["aligned", "partly-aligned", "not-aligned", "not-assessed"]},
+    "practiceFramework": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name", "version", "reference", "covers"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9-]*$"}, "name": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/text"}, "reference": {"type": "string", "pattern": "^https://"},
+        "covers": {"$ref": "#/$defs/text"}
+      }
+    },
+    "alignmentDimension": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "frameworkRefs", "current", "target", "finding", "targetBasis", "businessImpact", "evidence", "confidence", "nextAction"],
+      "properties": {
+        "id": {"enum": ["BP-SECURITY", "BP-CURRENCY", "BP-MAINTAINABILITY", "BP-INTEGRATION", "BP-RELIABILITY", "BP-OPERATIONS", "BP-PERFORMANCE", "BP-COST", "BP-DATA", "BP-EXPERIENCE"]},
+        "name": {"$ref": "#/$defs/text"},
+        "frameworkRefs": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["framework", "clause"],
+            "properties": {"framework": {"$ref": "#/$defs/text"}, "clause": {"$ref": "#/$defs/text"}}
+          }
+        },
+        "current": {"$ref": "#/$defs/alignmentRating"}, "target": {"$ref": "#/$defs/alignmentRating"},
+        "finding": {"$ref": "#/$defs/text"}, "targetBasis": {"$ref": "#/$defs/text"},
+        "businessImpact": {"$ref": "#/$defs/text"},
+        "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}, "uniqueItems": true},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "nextAction": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "practiceAlignment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["targetOptionId", "targetConditional", "frameworks", "dimensions", "limitations"],
+      "properties": {
+        "targetOptionId": {"$ref": "#/$defs/nullableText"}, "targetConditional": {"type": "boolean"},
+        "frameworks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/practiceFramework"}},
+        "dimensions": {"type": "array", "minItems": 10, "maxItems": 10, "items": {"$ref": "#/$defs/alignmentDimension"}},
+        "limitations": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "processStage": {"enum": ["inventoried", "reconciled", "brief-confirmed", "options-assessed", "reviewed", "plan-ready"]},
+    "provenance": {"enum": ["observed", "reported", "inferred-agency-to-confirm", "agency-confirmed"]},
+    "effortBand": {"enum": ["S", "M", "L", "XL", "withheld"]},
+    "evidenceList": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}, "uniqueItems": true},
+    "fact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "detail", "provenance", "confidence", "evidence", "agencyInputId"],
+      "properties": {
+        "value": {"$ref": "#/$defs/text"}, "detail": {"$ref": "#/$defs/text"},
+        "provenance": {"$ref": "#/$defs/provenance"}, "confidence": {"$ref": "#/$defs/confidence"},
+        "evidence": {"$ref": "#/$defs/evidenceList"}, "agencyInputId": {"$ref": "#/$defs/nullableText"}
+      }
+    },
+    "applicationReport": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "packageType", "applicationId", "applicationName", "runId", "generatedAt", "status", "inputs", "summary", "currentState", "targetGap", "pathway", "inactionRisks", "securityData", "effort", "consumption", "nextStep", "supersedes", "limitations", "artifacts"],
+      "properties": {
+        "schemaVersion": {"const": "1.2"}, "packageType": {"const": "application-assessment-report"},
+        "applicationId": {"$ref": "#/$defs/text"}, "applicationName": {"$ref": "#/$defs/text"},
+        "runId": {"$ref": "#/$defs/text"}, "generatedAt": {"type": "string", "format": "date-time"},
+        "status": {"enum": ["completed", "completed-with-review"]},
+        "inputs": {
+          "type": "object", "additionalProperties": false,
+          "required": ["evidence", "brief", "assessment", "review", "scorecard", "aiUsage", "planOnAPage"],
+          "properties": {
+            "evidence": {"$ref": "#/$defs/artifactRef"},
+            "brief": {"oneOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+            "assessment": {"oneOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+            "review": {"oneOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+            "scorecard": {"$ref": "#/$defs/artifactRef"},
+            "aiUsage": {"oneOf": [{"$ref": "#/$defs/artifactRef"}, {"type": "null"}]},
+            "planOnAPage": {"$ref": "#/$defs/artifactRef"}
+          }
+        },
+        "summary": {
+          "type": "object", "additionalProperties": false, "required": ["headline", "description", "users", "functions", "informationAssets"],
+          "properties": {
+            "headline": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"}, "users": {"$ref": "#/$defs/texts"},
+            "functions": {"type": "array", "minItems": 1, "items": {
+              "type": "object", "additionalProperties": false, "required": ["name", "description", "featureIds"],
+              "properties": {"name": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"}, "featureIds": {"$ref": "#/$defs/texts"}}
+            }},
+            "informationAssets": {"type": "array", "items": {
+              "type": "object", "additionalProperties": false, "required": ["name", "description", "evidence"],
+              "properties": {"name": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"}, "evidence": {"$ref": "#/$defs/evidenceList"}}
+            }}
+          }
+        },
+        "currentState": {
+          "type": "object", "additionalProperties": false, "required": ["overview", "characteristics", "technicalReport"],
+          "properties": {
+            "overview": {"$ref": "#/$defs/text"},
+            "characteristics": {"type": "array", "minItems": 1, "items": {
+              "type": "object", "additionalProperties": false, "required": ["area", "description", "evidence"],
+              "properties": {"area": {"$ref": "#/$defs/text"}, "description": {"$ref": "#/$defs/text"}, "evidence": {"$ref": "#/$defs/evidenceList"}}
+            }},
+            "technicalReport": {"$ref": "#/$defs/nullableText"}
+          }
+        },
+        "targetGap": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "area", "current", "target", "gap", "size", "changeAreaIds", "evidence"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^GAP-[0-9]{3}$"}, "area": {"$ref": "#/$defs/text"},
+            "current": {"$ref": "#/$defs/text"}, "target": {"$ref": "#/$defs/text"}, "gap": {"$ref": "#/$defs/text"},
+            "size": {"enum": ["small", "medium", "large", "unknown"]}, "changeAreaIds": {"$ref": "#/$defs/texts"},
+            "evidence": {"$ref": "#/$defs/evidenceList"}
+          }
+        }},
+        "pathway": {
+          "type": "object", "additionalProperties": false,
+          "required": ["preferredOptionId", "preferredLabel", "conditional", "rationale", "alternatives", "componentDispositions"],
+          "properties": {
+            "preferredOptionId": {"$ref": "#/$defs/nullableText"}, "preferredLabel": {"$ref": "#/$defs/text"},
+            "conditional": {"type": "boolean"}, "rationale": {"$ref": "#/$defs/text"},
+            "alternatives": {"type": "array", "items": {
+              "type": "object", "additionalProperties": false, "required": ["optionId", "label", "role"],
+              "properties": {"optionId": {"$ref": "#/$defs/text"}, "label": {"$ref": "#/$defs/text"}, "role": {"$ref": "#/$defs/text"}}
+            }},
+            "componentDispositions": {"type": "array", "minItems": 1, "items": {
+              "type": "object", "additionalProperties": false, "required": ["component", "disposition", "note"],
+              "properties": {"component": {"$ref": "#/$defs/text"}, "disposition": {"$ref": "#/$defs/disposition"}, "note": {"$ref": "#/$defs/text"}}
+            }}
+          }
+        },
+        "inactionRisks": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["id", "category", "title", "consequence", "supportEnd", "references", "provenance", "evidence", "agencyInputId"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^RISK-[0-9]{3}$"},
+            "category": {"enum": ["unsupported-technology", "patching", "vulnerability", "skills", "operational", "compliance"]},
+            "title": {"$ref": "#/$defs/text"}, "consequence": {"$ref": "#/$defs/text"},
+            "supportEnd": {"type": ["string", "null"], "format": "date"},
+            "references": {"$ref": "#/$defs/texts"}, "provenance": {"$ref": "#/$defs/provenance"},
+            "evidence": {"$ref": "#/$defs/evidenceList"}, "agencyInputId": {"$ref": "#/$defs/nullableText"}
+          }
+        }},
+        "securityData": {
+          "type": "object", "additionalProperties": false,
+          "required": ["exposure", "personalData", "dataClassification", "criticality", "considerations"],
+          "properties": {
+            "exposure": {"$ref": "#/$defs/fact"}, "personalData": {"$ref": "#/$defs/fact"},
+            "dataClassification": {"$ref": "#/$defs/fact"}, "criticality": {"$ref": "#/$defs/fact"},
+            "considerations": {"type": "array", "items": {
+              "type": "object", "additionalProperties": false, "required": ["id", "title", "detail", "provenance", "evidence", "agencyInputId"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^SEC-[0-9]{3}$"}, "title": {"$ref": "#/$defs/text"}, "detail": {"$ref": "#/$defs/text"},
+                "provenance": {"$ref": "#/$defs/provenance"}, "evidence": {"$ref": "#/$defs/evidenceList"}, "agencyInputId": {"$ref": "#/$defs/nullableText"}
+              }
+            }}
+          }
+        },
+        "effort": {
+          "type": "object", "additionalProperties": false, "required": ["bandBasis", "options", "skillProfiles", "roles"],
+          "properties": {
+            "bandBasis": {"$ref": "#/$defs/text"},
+            "options": {"type": "array", "minItems": 1, "items": {
+              "type": "object", "additionalProperties": false, "required": ["optionId", "band", "pointsLow", "pointsHigh", "basis"],
+              "properties": {
+                "optionId": {"$ref": "#/$defs/text"}, "band": {"$ref": "#/$defs/effortBand"},
+                "pointsLow": {"$ref": "#/$defs/nullableCount"}, "pointsHigh": {"$ref": "#/$defs/nullableCount"}, "basis": {"$ref": "#/$defs/text"}
+              }
+            }},
+            "skillProfiles": {"type": "array", "minItems": 1, "items": {
+              "type": "object", "additionalProperties": false, "required": ["name", "why", "components", "availability", "provenance"],
+              "properties": {
+                "name": {"$ref": "#/$defs/text"}, "why": {"$ref": "#/$defs/text"}, "components": {"$ref": "#/$defs/texts"},
+                "availability": {"enum": ["common", "specialist", "scarce"]}, "provenance": {"$ref": "#/$defs/provenance"}
+              }
+            }},
+            "roles": {"type": "array", "minItems": 1, "items": {
+              "type": "object", "additionalProperties": false, "required": ["role", "focus"],
+              "properties": {"role": {"$ref": "#/$defs/text"}, "focus": {"$ref": "#/$defs/text"}}
+            }}
+          }
+        },
+        "consumption": {
+          "type": "object", "additionalProperties": false, "required": ["aiCredits", "measuredSessions", "unrecordedSessions", "normalisers"],
+          "properties": {
+            "aiCredits": {"type": ["number", "null"], "minimum": 0},
+            "measuredSessions": {"$ref": "#/$defs/nonNegativeInteger"}, "unrecordedSessions": {"$ref": "#/$defs/nonNegativeInteger"},
+            "normalisers": {"type": "array", "items": {
+              "type": "object", "additionalProperties": false, "required": ["name", "value", "basis", "aiCreditsPerUnit"],
+              "properties": {
+                "name": {"$ref": "#/$defs/text"}, "value": {"type": "integer", "minimum": 1}, "basis": {"$ref": "#/$defs/text"},
+                "aiCreditsPerUnit": {"type": ["number", "null"], "minimum": 0}
+              }
+            }}
+          }
+        },
+        "nextStep": {
+          "type": "object", "additionalProperties": false, "required": ["summary", "planOnAPage"],
+          "properties": {"summary": {"$ref": "#/$defs/text"}, "planOnAPage": {"$ref": "#/$defs/text"}}
+        },
+        "glance": {
+          "type": "object", "additionalProperties": false,
+          "required": ["whatItDoes", "whereItIsNow", "biggestRisks", "whereItNeedsToGo", "theGap", "nextStep"],
+          "properties": {
+            "whatItDoes": {"$ref": "#/$defs/text"}, "whereItIsNow": {"$ref": "#/$defs/text"},
+            "biggestRisks": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"$ref": "#/$defs/text"}, "uniqueItems": true},
+            "whereItNeedsToGo": {"$ref": "#/$defs/text"}, "theGap": {"$ref": "#/$defs/text"}, "nextStep": {"$ref": "#/$defs/text"}
+          }
+        },
+        "inShort": {
+          "type": "object", "additionalProperties": false,
+          "required": ["executive-summary", "current-state", "target-gap", "pathway", "inaction-risk", "security-data", "scorecard", "effort", "consumption", "next-step"],
+          "properties": {
+            "executive-summary": {"$ref": "#/$defs/text"}, "current-state": {"$ref": "#/$defs/text"},
+            "target-gap": {"$ref": "#/$defs/text"}, "pathway": {"$ref": "#/$defs/text"},
+            "inaction-risk": {"$ref": "#/$defs/text"}, "security-data": {"$ref": "#/$defs/text"},
+            "scorecard": {"$ref": "#/$defs/text"}, "effort": {"$ref": "#/$defs/text"},
+            "consumption": {"$ref": "#/$defs/text"}, "next-step": {"$ref": "#/$defs/text"}
+          }
+        },
+        "diagrams": {"type": "array", "maxItems": 2, "items": {
+          "type": "object", "additionalProperties": false, "required": ["kind", "title", "specPath", "specSha256", "htmlPath", "sha256"],
+          "properties": {
+            "kind": {"enum": ["current", "target"]}, "title": {"$ref": "#/$defs/text"},
+            "specPath": {"$ref": "#/$defs/relativePath"}, "specSha256": {"$ref": "#/$defs/sha256"},
+            "htmlPath": {"$ref": "#/$defs/relativePath"}, "sha256": {"$ref": "#/$defs/sha256"}
+          }
+        }},
+        "supersedes": {"$ref": "#/$defs/texts"},
+        "limitations": {"$ref": "#/$defs/texts"},
+        "artifacts": {
+          "type": "object", "additionalProperties": false, "required": ["reportJson", "reportMarkdown", "reportHtml"],
+          "properties": {"reportJson": {"$ref": "#/$defs/text"}, "reportMarkdown": {"$ref": "#/$defs/text"}, "reportHtml": {"$ref": "#/$defs/text"}}
+        }
+      }
+    },
+    "planOnAPage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "packageType", "applicationId", "runId", "reportRunId", "objective", "pathway", "phases", "agencyInputs", "entryCriteria", "effortBand", "keyRisks", "limitations", "artifacts"],
+      "properties": {
+        "schemaVersion": {"const": "1.2"}, "packageType": {"const": "plan-on-a-page"},
+        "applicationId": {"$ref": "#/$defs/text"}, "runId": {"$ref": "#/$defs/text"}, "reportRunId": {"$ref": "#/$defs/text"},
+        "objective": {"$ref": "#/$defs/text"},
+        "pathway": {
+          "type": "object", "additionalProperties": false, "required": ["optionId", "label", "conditional"],
+          "properties": {"optionId": {"$ref": "#/$defs/nullableText"}, "label": {"$ref": "#/$defs/text"}, "conditional": {"type": "boolean"}}
+        },
+        "phases": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "name", "scope", "exitCriteria"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^PH-[0-9]+$"}, "name": {"$ref": "#/$defs/text"},
+            "scope": {"$ref": "#/$defs/text"}, "exitCriteria": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}}
+          }
+        }},
+        "agencyInputs": {"type": "array", "minItems": 1, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "type", "item", "why", "linkedIds", "owner"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^AGY-[0-9]{3}$"},
+            "type": {"enum": ["decision", "information", "confirmation", "access"]},
+            "item": {"$ref": "#/$defs/text"}, "why": {"$ref": "#/$defs/text"},
+            "linkedIds": {"$ref": "#/$defs/texts"}, "owner": {"$ref": "#/$defs/nullableText"}
+          }
+        }},
+        "entryCriteria": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}},
+        "effortBand": {"$ref": "#/$defs/effortBand"},
+        "keyRisks": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["riskId", "response"],
+          "properties": {"riskId": {"$ref": "#/$defs/text"}, "response": {"$ref": "#/$defs/text"}}
+        }},
+        "limitations": {"$ref": "#/$defs/texts"},
+        "artifacts": {
+          "type": "object", "additionalProperties": false, "required": ["planJson", "planMarkdown", "planHtml"],
+          "properties": {"planJson": {"$ref": "#/$defs/text"}, "planMarkdown": {"$ref": "#/$defs/text"}, "planHtml": {"$ref": "#/$defs/text"}}
+        }
+      }
+    }
+  }
+}

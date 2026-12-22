@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "features.schema.json",
+  "title": "Features registry",
+  "type": "object",
+  "required": ["features"],
+  "properties": {
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "actors", "scenario", "source"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^FEAT-[0-9]{3}$" },
+          "name": { "type": "string" },
+          "actors": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "scenario": {
+            "type": "object",
+            "required": ["given", "when", "then"],
+            "properties": {
+              "given": { "type": "string" },
+              "when": { "type": "string" },
+              "then": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "screens": { "type": "array", "items": { "type": "string" } },
+          "routes": { "type": "array", "items": { "type": "string" } },
+          "business_rules": { "type": "array", "items": { "type": "string", "pattern": "^BR-[0-9]{3}$" } },
+          "entities": { "type": "array", "items": { "type": "string", "pattern": "^ENT-[0-9]{3}$" } },
+          "data_objects": { "type": "array", "items": { "type": "string", "pattern": "^DO-[0-9]{3}$" } },
+          "integrations": { "type": "array", "items": { "type": "string", "pattern": "^INT-[0-9]{3}$" } },
+          "success_criteria": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "source": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "open_questions": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
